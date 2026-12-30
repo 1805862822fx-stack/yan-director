@@ -1,0 +1,25 @@
+name: 工作台反馈
+description: 自愿分享已预览的六项数据，供维护者安排下一轮测试
+title: "[反馈] 导演工作台"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交会显示 GitHub 账号。仓库公开时，其他人也能看到这份反馈。
+        只粘贴工作台「自愿反馈」生成的 JSON，请勿附上项目、台词、提示词、日志、账号、截图或素材。
+        不提交也能完整使用工作台。
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 工作台反馈 JSON
+      description: 请再次检查版本、评价、环节、返工量变化、总镜数区间与当前返修数区间。
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 分享选择
+      options:
+        - label: 我已核对内容，理解议题可能公开，愿意让维护者用这份反馈改进工作台。
+          required: true
