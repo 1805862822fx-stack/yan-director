@@ -4,10 +4,10 @@
 
 ## 运行
 
-在仓库根目录打开 PowerShell。将项目保存为 `project.json`，按需替换 Blender 安装路径和输出目录。
+在仓库根目录打开 PowerShell。将项目保存为 `project.json`。以下命令假定 Blender 已加入 PATH，也可用本机安装路径替换 `blender`。
 
 ```powershell
-& 'D:\bld\blender.exe' -b -t 4 --python-exit-code 1 -P tools/previs.py -- project.json work/shot-pass-01 --render
+blender -b -t 4 --python-exit-code 1 -P tools/previs.py -- project.json work/shot-pass-01 --render
 ```
 
 - 输出目录必须尚未创建。再次预演可改为 `work/shot-pass-02`，保留上次修改。不要在命令中载入其他工程。
