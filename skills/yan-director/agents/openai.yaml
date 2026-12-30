@@ -1,0 +1,4 @@
+interface:
+  display_name: "砚 · YAN Director"
+  short_description: "用相邻三镜检验剧本和节拍，记录独立意见、导演决定与交付范围"
+  default_prompt: "请用 $yan-director 接手这段短片，标出需要保护的部分，先用相邻三镜验证最可能被误读的一处。"
