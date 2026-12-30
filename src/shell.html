@@ -5,7 +5,7 @@
 <header>
 <div class="brand"><svg viewBox="0 0 31 28" width="29" fill="currentColor"><path d="M0 2h9l6 11L21 2h9L19 20v6h-8v-6z"/><path fill="#131517" d="m12 0 4 8 4-8z"/></svg><strong>YAN</strong><span>Director</span></div>
 <div class="project"><button data-a="settings" id="title"></button><span id="meta" class="mono"></span></div>
-<div class="actions"><span id="saved"></span><button data-a="new" class="plain">＋ 新建</button><button data-a="load">导入</button><button data-a="export" class="primary">导出制片包 ↗</button></div>
+<div class="actions"><span id="saved"></span><button data-a="room" id="roomOpen">导演交接</button><button data-a="new" class="plain">＋ 新建</button><button data-a="load">导入</button><button data-a="export" class="primary">导出制片包 ↗</button></div>
 </header>
 <main>
 <aside class="rail">
@@ -19,7 +19,7 @@
 <div id="viewer"><div id="stage"></div><div id="media"></div><div id="slate"></div><div id="framelabel"></div></div>
 <div class="playbar"><button data-a="back" title="上一镜" aria-label="上一镜">❮</button><button data-a="play" id="play" aria-label="播放或暂停">▶</button><button data-a="next" title="下一镜" aria-label="下一镜">❯</button><b class="mono" id="clock"></b><span class="mono" id="length"></span><button id="music" data-a="music" class="plain">♫ 加载母轨</button></div>
 <div class="timeline"><div id="strip"></div><input type="range" min="0" id="scrub" aria-label="总时间线"></div>
-<div class="spread cut"><h2 id="shotname"></h2><button data-a="edit" class="dark">编辑镜头</button></div>
+<div class="spread cut"><h2 id="shotname"></h2><div class="row"><button data-a="screen" class="dark">原速审片</button><button data-a="edit" class="dark">编辑镜头</button></div></div>
 <div id="story"></div>
 <div id="coach"></div>
 </article>
@@ -28,9 +28,12 @@
 <section id="inspector"></section>
 </aside>
 </main>
-<footer><div><i></i><span id="backend">离线工作台</span> <span id="origin"></span></div><div class="actions"><button data-a="undo" class="plain" id="undo">↶ 撤销</button><button data-a="json" class="plain">另存工程</button><button data-a="help" class="plain">使用指南</button><small class="mono">V 0.1.0</small></div></footer>
+<footer><div><i></i><span id="backend">离线工作台</span> <span id="origin"></span><button data-a="theme" class="plain" id="theme">深色</button></div><div class="actions"><button data-a="undo" class="plain" id="undo">↶ 撤销</button><button data-a="json" class="plain">另存工程</button><button data-a="help" class="plain">使用指南</button><button data-a="feedback" class="plain">自愿反馈</button><small class="mono">V 0.3 RC1</small></div></footer>
 <dialog id="dialog"></dialog><div id="notice" role="status" hidden></div>
 <input type="file" id="batchfile" webkitdirectory multiple hidden>
-<input hidden id="jsonfile" type="file" accept=".json,application/json"><input hidden id="picture" type="file" accept="video/*,image/*"><input hidden id="audiofile" type="file" accept="audio/*"><audio id="audio" preload="metadata"></audio>
-<script>{{director.js}}</script><script>{{agent.js}}</script><script>{{pack.js}}</script><script>{{stage.js}}</script><script>{{app.js}}</script>
+<input hidden id="baseline" type="file" accept=".json,application/json"><input hidden id="jsonfile" type="file" accept=".json,application/json"><input hidden id="picture" type="file" accept="video/*,image/*"><input hidden id="audiofile" type="file" accept="audio/*"><audio id="audio" preload="metadata"></audio>
+<script>{{director.js}}</script><script>{{room.js}}</script><script>{{bridge.js}}</script><script>{{review.js}}</script><script>{{feedback.js}}</script><script>{{agent.js}}</script><script>{{pack.js}}</script><script>{{stage.js}}</script><script>{{room-ui.js}}</script><script>{{screening.js}}</script><script>{{rehearsal.js}}</script><script>{{app.js}}</script>
+<!--
+{{LICENSE}}
+-->
 </body></html>

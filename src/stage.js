@@ -108,9 +108,9 @@ globalThis.YanStage = (() => {
       const chairX=640+(n===4?12*a:n===5?12+80*a:n===6||n===7?92:n===8?92*(1-a):0);
       const chairY=586, chairS=n===8?1-.55*a:1;
       const chairs=()=>{
-        s+=g(at(chairX,chairY,chairS,1),
+        s+='<g data-seat="">'+g(at(chairX,chairY,chairS,1),
           p('M-45 -4 L56 1 L-84 147 L-225 135Z','#254048',.44)+
-          dot(0,0,73,black,.46,7)+use(chair,0,1,1,-.8,.17)+use(chair,0,0));
+          dot(0,0,73,black,.46,7)+use(chair,0,1,1,-.8,.17)+use(chair,0,0))+'</g>';
       };
       const crowd=[[139,464,.48],[195,485,.6],[248,517,.76],[339,563,.91],[449,628,1.2],[585,723,1.56],[757,842,2.04]];
       for(let i=0;i<crowd.length;i++){

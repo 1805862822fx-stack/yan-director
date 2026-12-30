@@ -17,6 +17,7 @@ const shotsOf=(p,s)=>p.shots.filter(x=>x.group===s.group&&x.scene===s.scene);
 const tc=(p,s)=>p.shots.slice(0,p.shots.indexOf(s)).reduce((a,x)=>a+x.frames,0);
 const key=s=>s.scene+'-'+s.group;
 const totalNeeded=s=>s.frames+s.head+s.tail;
+const sourceIn=s=>s.sourceIn??s.head;
 const version=s=>s.id+'_v'+pad(s.take)+'.mp4';
 const arrangements={
  chorus:[
@@ -56,13 +57,32 @@ function sample(mode='chorus'){
 }
 function normalize(raw){
  if(!raw||typeof raw!=='object'||!Array.isArray(raw.shots)||!raw.shots.length||raw.shots.length>500)throw Error('工程应包含 1–500 个镜头。');
+ if(raw.format!=null&&raw.format!=='YAN/1')throw Error('不支持这个工程版本。请先核对格式。');
+ if(raw.format==='YAN/1'&&(![24,25,30].includes(Number(raw.fps))||!['number','string'].includes(typeof raw.fps)))throw Error('已存工程的帧率缺失或不支持。请核对母版，支持 24、25 或 30 fps。');
  let fps=option(+raw.fps,[24,25,30],24),mode=option(raw.mode,Object.keys(modes),'chorus');
  let p={format:'YAN/1',title:str(raw.title,80)||'未命名短片',brief:str(raw.brief,5000),origin:str(raw.origin,40)||'导入工程',fps,ratio:option(raw.ratio,ratios,'16:9'),mode,style:str(raw.style)||styles[mode],model:option(raw.model,models,'通用'),limit:num(raw.limit,0,100,0),groupSec:num(raw.groupSec,0,600,0),target:num(raw.target,0,10000000,0)};
+ if(raw.room!=null)p.room=YanRoom.normalize(raw.room,mode);
  let seen=new Set(),groups=new Set(),prev;
  p.shots=raw.shots.map((v,i)=>{
    if(!v||!str(v.action))throw Error('第 '+(i+1)+' 镜缺少可见动作。');
    let s={id:slug(v.id,'F',i+1),scene:slug(v.scene,'S',1+Math.floor(i/4)),group:slug(v.group,'P',1),lens:num(v.lens,8,400,50),size:option(v.size,sizes,'中景'),move:option(v.move,moves,'固定'),frames:num(v.frames,1,36000,4*fps),head:num(v.head,0,3000,0),tail:num(v.tail,0,3000,0),take:num(v.take,1,9999,1),status:option(v.status,states,'待生成'),source:num(v.source,0,500000,0),ref:option(v.ref,['组合参考','已有首帧'],'组合参考')};
    for(const k of ['beats','subject','start','action','end','sound','check','note','asset','required','clip','camera','dialogue','event','continuity','cue','role'])s[k]=str(v[k]);
+   if(str(v.locationSound,300))s.locationSound=str(v.locationSound,300);
+   for(const k of ['speaker','voice'])if(str(v[k],80))s[k]=str(v[k],80);
+   for(const k of ['readFrames','afterFrames']){
+     if(v[k]==null||v[k]===''||v[k]===0||v[k]==='0')continue;
+     if(!['string','number'].includes(typeof v[k])||!/^\d+$/.test(String(v[k]))||+v[k]>18000000)throw Error('实读与额外反应请填写非负整数帧。');
+     if(+v[k]>0)s[k]=+v[k];
+   }
+   if(v.sourceIn!==undefined&&v.sourceIn!==''&&v.sourceIn!==null){
+     if(!['string','number'].includes(typeof v.sourceIn)||!/^\d+$/.test(String(v.sourceIn))||+v.sourceIn>500000)throw Error('源入帧须为 0 到 500000 的整数。');
+     s.sourceIn=+v.sourceIn;
+   }
+   if(v.direction!=null)s.direction=YanRoom.note(v.direction);
+   if(v.sourceId!=null){
+     if(typeof v.sourceId!=='string'||!v.sourceId.trim()||v.sourceId.length>40)throw Error('原镜号无效。');
+     s.sourceId=v.sourceId.trim();
+   }
    s.log=(Array.isArray(v.log)?v.log:[]).slice(-60).filter(x=>typeof x==='string').map(x=>str(x,4000));
    if(seen.has(s.id))throw Error('重复镜号 '+s.id);
    if(prev!==key(s)&&groups.has(key(s)))throw Error('同一镜组必须相邻，请调整 '+key(s)+'。');
@@ -116,11 +136,14 @@ function inspect(p){
   const a=split(s.asset),missing=split(s.required).filter(x=>!a.includes(x));
   if(missing.length)add(s,'未挂载 '+missing.join('、'),'需修正');
   if(p.limit&&a.length>p.limit)add(s,'已挂载 '+a.length+' 项，超过上限 '+p.limit+' 项。请拆分参考。','需修正');
-  if(s.source&&s.source<totalNeeded(s))add(s,'源片短 '+(totalNeeded(s)-s.source)+' 帧，重新取材或改余量。','需修正');
+  if(sourceIn(s)<s.head)add(s,'源入帧早于首余量，请核对实际窗口。','需修正');
+  const need=sourceIn(s)+s.frames+s.tail;
+  if(s.source&&s.source<need)add(s,'源片短 '+(need-s.source)+' 帧，重新取材或改余量。','需修正');
   if(!s.source&&s.status==='通过')add(s,'已采用，尚未登记可用帧数。');
   if(s.status==='通过'&&!s.clip)add(s,'已采用，尚未登记回片名。','需修正');
-  if(s.status==='返修')add(s,'仅补此镜，保留其余镜头和母轨。'+s.note,'返修');
-  if(s.ref==='已有首帧'&&!s.start)add(s,'首帧模式需要注明已完成的动作。','需修正');
+  if(s.status==='返修')add(s,'先试现有素材，只处理此镜，保护其余镜头和母轨。'+s.note,'返修');
+  if(s.ref==='已有首帧'&&!s.start)add(s,'首帧模式需要注明画面里已经成立的状态。','需修正');
+  if(s.ref==='已有首帧'&&s.direction?.ref==='纯文字')add(s,'纯文字与已有首帧冲突，请确认实际提供的素材。','需修正');
   if(!s.start||!s.end)add(s,'补记起幅和落幅，核对相邻镜。');
   if(s.event&&s.dialogue){if(ev.has(s.event))add(s,'对白事件 '+s.event+' 已在前镜出现，仅保留一次。','需修正');ev.add(s.event)}
   if(prev&&prev.scene===s.scene&&prev.continuity&&s.cue&&prev.continuity!==s.cue)add(s,'接戏标记不一致，前镜落幅为 '+prev.continuity+'，本镜起幅为 '+s.cue+'。','需修正');
@@ -131,31 +154,39 @@ function inspect(p){
   }
   prev=s;
  }
- return issues;
+ return issues.concat(globalThis.YanReview?.checks(p) || [],globalThis.YanRoom?.checks(p)||[]);
 }
 function prompt(p,shots,one=false){
  const f=p.fps,s=shots[0],dur=one?totalNeeded(s):sum(shots);
  const pre={'通用':'按镜号绑定参考。','HappyWan':'按挂载顺序绑定参考，@图序号对应外观，@视频序号对应运镜。','Seedance':'参考视频只控制机位和运动，参考图片只控制人物、构图和材质。','可灵':'先锁定主体与环境，再描述镜头轨迹和动作终点。'}[p.model];
- const a=[pre+p.ratio+'，'+f+' fps，'+sec(dur,f)+' 秒（'+dur+' 帧）。'+p.style, one?'单镜连续。片头余量 '+s.head+' 帧，片尾余量 '+s.tail+' 帧，前后延续状态。':'按下面时间点硬切，段内不自行插镜。'];
+ const a=[(shots.some(x=>x.direction?.ref&&x.direction.ref!=='未分工')?'逐镜按下列参考分工。':pre)+p.ratio+'，'+f+' fps，'+sec(dur,f)+' 秒（'+dur+' 帧）。'+p.style, one?'单镜连续。片头余量 '+s.head+' 帧，片尾余量 '+s.tail+' 帧，前后延续状态。':'按下面时间点硬切，段内不自行插镜。'];
  let t=one?s.head:0;
  for(const x of shots){
   const tags=[x.subject,x.role,x.size+' '+x.lens+'mm',x.move,x.camera].filter(Boolean).join(' · ');
   a.push(sec(t,f)+'–'+sec(t+x.frames,f)+'s  '+x.id+'  '+tags);
-  if(x.asset)a.push('参考顺序 '+split(x.asset).join(' → '));
-  if(x.ref==='已有首帧')a.push('沿用所给首帧，起幅动作已经完成，直接延续。');
+  const ref=x.direction?.ref;
+  if(ref==='图定造型，视频管机位')a.push('以图定人物、材质与表演姿态。无声视频只约束机位和空间路径，不沿用灰模外观和肢体僵硬感。');
+  if(ref==='仅图'||ref==='视频仅供本地预演')a.push('只用图片锁定构图和造型，动作按文字完成。');
+  if(ref==='纯文字')a.push('本镜按文字执行，不依赖外部参考。');
+  const refs=split(x.asset).filter(v=>ref!=='纯文字'&&(!['仅图','视频仅供本地预演'].includes(ref)||!(/\.(mp4|mov|webm|mkv)\b|视频|运镜预演/i.test(v))));
+  if(refs.length)a.push('参考顺序 '+refs.join(' → '));
+  if(x.ref==='已有首帧'&&ref!=='纯文字')a.push('沿用所给首帧，从画面已有状态自然延续。保留尚未发生的动作及其反应。');
   else if(x.start)a.push('起幅 '+x.start);
   a.push(x.action+(x.end?'。落幅 '+x.end:''));
+  if(x.direction?.change)a.push('动作变化 '+x.direction.change);
+  if(x.direction?.bridge)a.push('交接 '+x.direction.bridge);
   if(x.check)a.push('接戏 '+x.check);
-  if(x.dialogue&&!p.shots.slice(0,p.shots.indexOf(x)).some(y=>x.event&&y.event===x.event&&y.dialogue))a.push('同期对白「'+x.dialogue+'」');
+  if(x.dialogue&&!p.shots.slice(0,p.shots.indexOf(x)).some(y=>x.event&&y.event===x.event&&y.dialogue))a.push((x.speaker?x.speaker+' · ':'')+'同期对白「'+x.dialogue+'」'+(x.afterFrames?'，说完另留 '+x.afterFrames+' 帧给反应。':''));
+  if(x.locationSound)a.push('同期环境与动作拟音 '+x.locationSound);
   if(x.note&&x.status!=='通过')a.push('返修要求 '+x.note);
   t+=x.frames;
  }
- a.push('保持身份、手别、服装和道具图案，不加字幕、标识或配乐。');
+ a.push('保持身份、手别、服装和道具图案，不加字幕或标识。无配乐、无背景音乐，仅保留指定同期对白、环境声和动作拟音。');
  return a.join('\n');
 }
 function report(p){
  const issues=inspect(p);
- return [p.title+' · '+p.ratio+' · '+p.fps+' fps',p.brief,p.style,'共 '+p.shots.length+' 镜 / '+sum(p.shots)+' 帧 / '+clock(sum(p.shots),p.fps),'自动核对范围为时间、登记信息与接戏标记。画面、版权、表演和声音需人工确认。',...issues.map(i=>[i.id,i.kind,i.msg].join('  ')),'','逐镜导演与声音备注',...p.shots.map(s=>[s.id,s.beats,s.sound,s.dialogue,s.check,s.note,...s.log].filter(Boolean).join(' | '))].join('\n');
+ return [p.title+' · '+p.ratio+' · '+p.fps+' fps',p.brief,p.style,'共 '+p.shots.length+' 镜 / '+sum(p.shots)+' 帧 / '+clock(sum(p.shots),p.fps),'自动核对范围为时间、登记信息与接戏标记。画面、版权、表演和声音需人工确认。',...issues.map(i=>[i.id,i.kind,i.msg].join('  ')),'','逐镜导演与声音备注',...p.shots.map(s=>[s.id,s.beats,s.sound,s.dialogue,s.check,s.note,...s.log].filter(Boolean).join(' | ')),...(globalThis.YanReview?['',YanReview.report(p)]:[])].join('\n');
 }
-return {modes,styles,sizes,moves,models,ratios,states,clock,sec,sum,split,shotsOf,tc,key,totalNeeded,version,sample,normalize,legacy,guess,allocate,plan,inspect,prompt,report,pad};
+return {modes,styles,sizes,moves,models,ratios,states,clock,sec,sum,split,shotsOf,tc,key,totalNeeded,sourceIn,version,sample,normalize,legacy,guess,allocate,plan,inspect,prompt,report,pad};
 })();

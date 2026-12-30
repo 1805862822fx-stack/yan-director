@@ -43,7 +43,7 @@ globalThis.YanPack = (() => {
       const head = count(s.head), tail = count(s.tail), frames = count(s.frames) || fps;
       const a = cursor, b = cursor += frames, min = head + frames + tail;
       if (![min, b].every(Number.isSafeInteger)) throw Error('帧数超过可用范围');
-      return { s, scene, group, id, ver, file, head, tail, frames, a, b, min,
+      return { s, src:count(s.sourceIn??head,head), scene, group, id, ver, file, head, tail, frames, a, b, min,
         dir: '01_场景/' + scene + '/' + scene + '-' + group + '/' };
     });
   }
@@ -59,14 +59,14 @@ globalThis.YanPack = (() => {
     const table = [['场景','镜组','镜号','版本','回片建议名','状态','帧率','净帧','净秒',
       '首余帧','尾余帧','源片最少帧','源片最少秒（向上取整）','源入帧','源出帧（不含）',
       '目标入帧','目标出帧（不含）','时间线入点','时间线出点（不含）','主体','起态',
-      '动作','末态','景别','运镜','焦距 mm','声音','参考素材','登记回片','备注','原镜号']];
+      '动作','末态','景别','运镜','焦距 mm','声音','参考素材','登记回片','备注','原镜号','对白事件','说话角色','音色代号','逐字台词','实读帧','额外反应帧','同期环境与动作拟音']];
     for (const r of rows) {
       const s = r.s;
       table.push([r.scene, r.group, r.id, r.ver, r.file, s.status || '待生成', fps, r.frames,
         +(r.frames / fps).toFixed(4), r.head, r.tail, r.min, Math.ceil(r.min / fps),
-        r.head, r.head + r.frames, r.a, r.b, tc(fps * 3600 + r.a, fps), tc(fps * 3600 + r.b, fps),
+        r.src, r.src + r.frames, r.a, r.b, tc(fps * 3600 + r.a, fps), tc(fps * 3600 + r.b, fps),
         s.subject, s.start, s.action, s.end, s.size, s.move, s.lens, s.sound, s.asset,
-        s.clip, s.note, s.id]);
+        s.clip, s.note, s.sourceId||s.id, s.event, s.speaker, s.voice, s.dialogue, s.readFrames, s.afterFrames, s.locationSound]);
     }
     return '\uFEFF' + table.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
   }
@@ -75,7 +75,7 @@ globalThis.YanPack = (() => {
     const lines = ['TITLE: YAN DIRECTOR OFFLINE PLACEHOLDERS', 'FCM: NON-DROP FRAME', ''];
     rows.forEach((r, i) => {
       const reel = 'R' + pad(i + 1, 7);
-      const timing = [r.head, r.head + r.frames, 3600 * fps + r.a, 3600 * fps + r.b];
+      const timing = [r.src, r.src + r.frames, 3600 * fps + r.a, 3600 * fps + r.b];
       lines.push(pad(i + 1, 3) + '  ' + reel + ' V     C        ' + timing.map(at).join(' '),
         '* FROM CLIP NAME: ' + r.file, '');
     });
@@ -147,11 +147,11 @@ globalThis.YanPack = (() => {
         '# 砚 · 制作交接单', '',
         rows.length + ' 镜 · ' + fps + ' fps · ' + frames + ' 净帧 · ' + tc(frames, fps) + '（时分秒帧）', '',
         '1. 用工作台导入 project.json 继续编辑。先核对 05_校验 中的报告。',
-        '2. 在 01_场景 中按镜组生成。局部失败时只取 04_单镜补拍 中的对应镜号。',
+        '2. 先查交接范围与参考分工。01_场景 按镜组备词。返修先试现有素材，再考虑 04_单镜补拍。',
         '3. 按镜头表核对参考和版本。将真实媒体另行收集到素材库和回片目录。',
         '4. 在同帧率时间线中导入 EDL 检查剪辑节奏。它只有视频轨直切占位，需人工链接素材、核对源入出和声轨。', '',
-        '镜头表的帧号从 0 开始，出点不计入时长。源入点跳过首余帧，时间线从 01:00:00:00 起算。',
-        '源片最少帧 = 首余帧 + 净帧 + 尾余帧。若源片不足，先补拍或调整剪辑，再重新导出。',
+        '镜头表的帧号从 0 开始，出点不计入时长。源入点优先用登记值，未填时跳过首余帧，时间线从 01:00:00:00 起算。',
+        '生成最少帧 = 首余帧 + 净帧 + 尾余帧。回剪还要检查源入帧 + 净帧 + 尾余帧。若源片不足，先补拍或调整剪辑，再重新导出。',
         '异常或重复镜号会在导出目录和表中重命名，原始值保留在项目文件中。',
         '本包仅含文本及项目数据。分享前请检查项目描述、提示词、路径及备注，避免披露私有信息。'
       ].join('\r\n')],
@@ -168,6 +168,10 @@ globalThis.YanPack = (() => {
         '预演用于核对镜头时长和机位，真实美术与表演需另行制作。'
       ].join('\r\n')]
     ];
+    if (p.room || p.shots?.some(s=>s.direction||s.sourceId)) {
+      files.push(['07_协作/导演交接.txt', YanRoom.report(p)]);
+      if(globalThis.YanBridge)files.push(['07_协作/timeline_parsed.json', JSON.stringify(YanBridge.toHub(p),null,2)]);
+    }
     for (const r of rows) {
       if (!groups.has(r.dir)) groups.set(r.dir, []);
       groups.get(r.dir).push(r.s);
