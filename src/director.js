@@ -62,6 +62,7 @@ function normalize(raw){
  let fps=option(+raw.fps,[24,25,30],24),mode=option(raw.mode,Object.keys(modes),'chorus');
  let p={format:'YAN/1',title:str(raw.title,80)||'未命名短片',brief:str(raw.brief,5000),origin:str(raw.origin,40)||'导入工程',fps,ratio:option(raw.ratio,ratios,'16:9'),mode,style:str(raw.style)||styles[mode],model:option(raw.model,models,'通用'),limit:num(raw.limit,0,100,0),groupSec:num(raw.groupSec,0,600,0),target:num(raw.target,0,10000000,0)};
  if(raw.room!=null)p.room=YanRoom.normalize(raw.room,mode);
+ if(raw.sheet!=null)p.sheet=YanSheet.normalize(raw.sheet);
  let seen=new Set(),groups=new Set(),prev;
  p.shots=raw.shots.map((v,i)=>{
    if(!v||!str(v.action))throw Error('第 '+(i+1)+' 镜缺少可见动作。');
@@ -92,7 +93,7 @@ function normalize(raw){
 }
 function legacy(arr){
  if(!Array.isArray(arr)||!arr.length||!arr.every(g=>Array.isArray(g?.shots)&&g.shots.length&&typeof g.id==='string'&&/^S\d{2,5}-P\d{2,5}$/.test(g.id)&&g.shots.every(s=>Number.isInteger(s?.f)&&s.f>0&&s.f<=36000)))throw Error('无法识别镜组映射或帧数。');
- return normalize({title:'V4.1 · 导入时间线',origin:'旧版映射 · 24 fps',mode:'chorus',fps:24,model:'HappyWan',style:'以原项目分镜、人物母版及运镜为准。',brief:arr.map(g=>g.id+' '+str(g.title)).join(' / '),shots:arr.flatMap(g=>g.shots.map(s=>{
+ return normalize({title:'V4.1 · 导入时间线',origin:'旧版映射 · 24 fps',mode:'chorus',fps:24,model:'通用',style:'以原项目分镜、人物母版及运镜为准。',brief:arr.map(g=>g.id+' '+str(g.title)).join(' / '),shots:arr.flatMap(g=>g.shots.map(s=>{
  const c=s.cam||'',size=/特写|微距|极近/.test(s.size)?'特写':/近/.test(s.size)?'近景':/远|大全景/.test(s.size)?'远景':/全景|广角/.test(s.size)?'全景':'中景';
  return {scene:g.id.split('-')[0],group:g.id.split('-')[1],id:s.id,subject:g.title,beats:g.scene,action:s.desc,frames:s.f,lens:s.lens,size,move:/绕/.test(c)?'环绕':/拉|后退/.test(c)?'拉远':/横移/.test(c)?'横移':/跟/.test(c)?'跟随':/推/.test(c)?'推近':'固定',camera:[str(s.size),str(c)].filter(Boolean).join('。'),check:[s.check,g.check].filter(Boolean).join(' '),role:g.ref,required:[s.pic,s.video].filter(Boolean).join('，'),sound:g.music?'核对原音乐片段 '+g.music:''};
  }))});
@@ -168,7 +169,7 @@ function prompt(p,shots,one=false){
   if(ref==='图定造型，视频管机位')a.push('以图定人物、材质与表演姿态。无声视频只约束机位和空间路径，不沿用灰模外观和肢体僵硬感。');
   if(ref==='仅图'||ref==='视频仅供本地预演')a.push('只用图片锁定构图和造型，动作按文字完成。');
   if(ref==='纯文字')a.push('本镜按文字执行，不依赖外部参考。');
-  const refs=split(x.asset).filter(v=>ref!=='纯文字'&&(!['仅图','视频仅供本地预演'].includes(ref)||!(/\.(mp4|mov|webm|mkv)\b|视频|运镜预演/i.test(v))));
+  const refs=(p.sheet?YanSheet.refs(p,x):split(x.asset)).filter(v=>ref!=='纯文字'&&(!['仅图','视频仅供本地预演'].includes(ref)||!(/\.(mp4|mov|webm|mkv)\b|视频|运镜预演/i.test(v))));
   if(refs.length)a.push('参考顺序 '+refs.join(' → '));
   if(x.ref==='已有首帧'&&ref!=='纯文字')a.push('沿用所给首帧，从画面已有状态自然延续。保留尚未发生的动作及其反应。');
   else if(x.start)a.push('起幅 '+x.start);

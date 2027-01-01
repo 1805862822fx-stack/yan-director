@@ -16,7 +16,7 @@
 
 ```json
 {
-  "version": "0.3.0-rc.1",
+  "version": "0.3.0-rc.2",
   "outcome": "partial",
   "topic": "sound",
   "effort": "unknown",
@@ -27,7 +27,7 @@
 
 | 字段 | 含义与取值 |
 | --- | --- |
-| `version` | 本版导出 `0.3.0-rc.1`。旧版 0.2.0 也能读取，分批汇总 |
+| `version` | 本版导出 `0.3.0-rc.2`。旧版 0.3.0-rc.1 与 0.2.0 也能读取，分批汇总 |
 | `outcome` | `useful` 有帮助，`partial` 部分有帮助，`missed` 没帮上忙，`pending` 还没验证 |
 | `topic` | `story` 故事，`dialogue` 对白，`continuity` 接戏，`rhythm` 节奏，`visual` 画面，`sound` 声音，`delivery` 交付，`workflow` 工作流程 |
 | `effort` | 与以往同类工作比较，`lighter` 返工减少，`same` 大致相同，`heavier` 返工增加，`unknown` 无法比较 |

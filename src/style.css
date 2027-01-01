@@ -109,3 +109,54 @@ footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted)}footer
 #study .switchRow button{min-width:80px}
 #studyResult[hidden]{display:none}
 @media(max-width:550px){#study .switchRow{gap:5px}#study .switchRow button{min-width:45px;padding:7px 2px;font-size:12px}}
+
+/* Production notes */
+#dialog:has(#sheetView){width:min(860px,95vw);max-height:94dvh}
+#sheetView,.shStack,.shList,.shNotes,.shScore{display:grid;min-width:0;gap:12px;grid-template-columns:minmax(0,1fr)}
+#sheetView{gap:15px}
+#sheetView .roomTabs button{font-size:14px;padding:6px 4px 10px}
+#sheetView .roomTabs{gap:20px}
+#sheetView form{padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+#sheetView form button[type=submit]{justify-self:start}
+.shIntro,.shTools,.shRow,.shRow>div,.shWelcome{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shIntro{font-size:13px;overflow-wrap:anywhere}
+.shIntro span{font:12px/1.4 var(--mono);color:var(--muted)}
+.shTools{gap:6px;margin-left:auto}
+.shTools button,.shRow button{font-size:12px;padding:6px 10px}
+.shRow{border-bottom:1px solid var(--line);padding:2px 0 11px;justify-content:space-between}
+.shRow p{flex:1 1 180px}
+.shWelcome{border-radius:9px;padding:19px;background:var(--soft);gap:24px}
+.shWelcome>div{flex:1 1 290px}
+.shWelcome h3{font-size:18px;margin:0 0 6px;color:var(--orange)}
+.shCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.shCounts button{padding:14px 5px;font-size:15px}
+.shList:empty{display:none}
+.shList{max-height:340px;overflow:auto}
+.shNotes{gap:5px}
+.shNotes button{display:flex;text-align:left;white-space:normal;gap:14px;overflow-wrap:anywhere;line-height:1.7;padding:7px 11px}
+.shNotes button b{font:600 13px/1.7 var(--mono);color:var(--orange);flex:0 0 5em}
+.shScore{background:var(--bg);padding:17px 20px;border-radius:8px}
+.shScore strong{font-size:17px;color:var(--orange);font-weight:700}
+.shScore .spread{flex-wrap:wrap}
+.shMarks{display:grid;gap:5px}
+.shMarks>div{display:grid;gap:15px;align-items:center;grid-template-columns:3.5em minmax(0,1fr) 4em;font-size:12px}
+.shMarks b{color:var(--muted);font-weight:normal}
+.shMarks code{text-align:right;font:13px var(--mono)}
+.shRail{height:14px;background:repeating-linear-gradient(90deg,transparent 0 calc(6.25% - 1px),var(--line) calc(6.25% - 1px) 6.25%),var(--panel);border-radius:2px;position:relative;overflow:hidden}
+.shRail span{height:100%;display:block;position:absolute;top:0;min-width:2px;opacity:.95}
+#sheetView .muted{color:var(--muted);font-size:12px}
+#sheetView form textarea{font-size:14px}
+@media(max-width:740px){
+ #dialog:has(#sheetView){padding:14px}
+ #sheetView .pair,#sheetView .trio{grid-template-columns:minmax(0,1fr)}
+ #sheetView .quart,.shCounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sheetView .roomTabs{gap:8px}
+ #sheetView .roomTabs button{font-size:12px;padding:6px 0}
+ #sheetView form,.shScore,.shWelcome{padding:12px}
+ .shTools{margin-left:0;gap:5px}.shTools button{font-size:12px;padding:6px}
+ .shMarks>div{gap:7px}
+ header .actions{flex-wrap:wrap;justify-content:flex-start}
+ header .actions button{padding:6px}
+ dialog .pair button{white-space:normal}
+}
+@media(max-width:410px){header .actions button{font-size:11px;padding:6px 4px}.shNotes button{gap:5px}.shNotes button b{flex:0 0 3.7em}}

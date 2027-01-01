@@ -1,6 +1,6 @@
 # 砚 · 终端工作流
 
-使用 Node.js 18 或更高版本，在仓库根目录运行。无需安装依赖。命令只处理指定的项目数据，不扫描素材目录、不请求模型、不消耗生成额度。输入为 UTF-8 JSON，支持 BOM。单个输入文件最大 64 MiB。输出目录需已存在，命名冲突会停止写入。
+使用 Node.js 18 或更高版本，在仓库根目录运行。无需安装依赖。命令只处理指定的项目数据，不扫描素材目录、不请求模型、不消耗生成额度。工程输入为 UTF-8 JSON，支持 BOM。字幕与声音说明见下文。单份工程 JSON 最大 64 MiB。输出目录需已存在，命名冲突会停止写入。
 
 ## 先试一个项目
 
@@ -68,7 +68,7 @@ node yan.cjs feedback work/a.json work/b.json
 
 - `0` 表示命令执行成功。校验中仍可能存在提醒、拆分建议或返修记录。
 - `1` 表示用法、输入、模型格式或文件读写错误。错误输出到标准错误流。
-- 返回 `2` 可能是 `audit` 报告含“需修正”项、`compare` 发现差异，或 `slate` 有待核事项。自动化流程应先检查退出码，再决定是否打包。单独执行 `pack` 也能导出待修订工作包。
+- 返回 `2` 可能是 `audit` 报告含“需修正”项、`compare` 发现差异、`sheet` 仍有制作提醒，或 `slate` 有待核事项。自动化流程应先检查退出码，再决定是否打包。单独执行 `pack` 也能导出待修订工作包。
 
 运行 `node yan.cjs --help` 查看命令，运行 `node --test tests/cli.test.js` 检查终端集成。
 
@@ -97,3 +97,21 @@ python tools/check_cut.py --width 1920 --height 1080 --fps 24 --frames 720 --aud
 同声轨对照要求编码数据包、时间戳、时长及音轨参数一致。重新编码、封装差别可能报不同，即使听感相同。它无法判断响度是否合适、声音与嘴形是否同步、动作有没有踩准重音，也不判断字幕、色彩、标识或外发授权。
 
 这条 Python 命令单独使用退出码。0 表示提供的核对项通过或仅列出信息，1 表示读片或测量失败，2 表示发现差异或参数用法错误。详见标准输出 JSON 或标准错误。
+
+## 制作单与字幕试排
+
+在仓库根目录先建立空的 `work` 子目录。输出文件名已存在时请用新名字。
+
+```sh
+node yan.cjs sheet examples/production.json
+node yan.cjs inventory examples/production.json work/assets.csv
+node yan.cjs subtitles examples/production.json 叙事 上 examples/narration.srt work/upper.json
+node yan.cjs sheet work/upper.json
+node yan.cjs pack work/upper.json work/upper.zip
+```
+
+第一条命令故意返回 2，表示有 10 条制作提醒。单独执行余下各行。第三条只把同一份叙事字幕改记在上区，第四条仍返回 2，应剩 9 条。最后一条打包内部试排稿。不要把它当作对真实成片的验收。`sheet` 没有制作提醒时返回 0，参数或文件无效时返回 1。
+
+`subtitles` 的五个参数依次为输入工程、对白 / 歌词 / 叙事、上 / 中 / 下、UTF-8 SRT、新工程。只更新所选轨道。单文件不超过 1 MiB，正文上限 30 万字符。SRT 本身不保存区域。`inventory` 输出 UTF-8 BOM 的 CSV，包含仅供本地使用的代号。检查[完整练习](PRODUCTION.md)里的交付边界。
+
+旧镜组映射没有足够的实际调用证据。迁移时采用通用文字模板，待你另选格式。清单中的预定模型不代表已提交或已生成。

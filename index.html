@@ -112,11 +112,62 @@ footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted)}footer
 #study .switchRow button{min-width:80px}
 #studyResult[hidden]{display:none}
 @media(max-width:550px){#study .switchRow{gap:5px}#study .switchRow button{min-width:45px;padding:7px 2px;font-size:12px}}
+
+/* Production notes */
+#dialog:has(#sheetView){width:min(860px,95vw);max-height:94dvh}
+#sheetView,.shStack,.shList,.shNotes,.shScore{display:grid;min-width:0;gap:12px;grid-template-columns:minmax(0,1fr)}
+#sheetView{gap:15px}
+#sheetView .roomTabs button{font-size:14px;padding:6px 4px 10px}
+#sheetView .roomTabs{gap:20px}
+#sheetView form{padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px}
+#sheetView form button[type=submit]{justify-self:start}
+.shIntro,.shTools,.shRow,.shRow>div,.shWelcome{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shIntro{font-size:13px;overflow-wrap:anywhere}
+.shIntro span{font:12px/1.4 var(--mono);color:var(--muted)}
+.shTools{gap:6px;margin-left:auto}
+.shTools button,.shRow button{font-size:12px;padding:6px 10px}
+.shRow{border-bottom:1px solid var(--line);padding:2px 0 11px;justify-content:space-between}
+.shRow p{flex:1 1 180px}
+.shWelcome{border-radius:9px;padding:19px;background:var(--soft);gap:24px}
+.shWelcome>div{flex:1 1 290px}
+.shWelcome h3{font-size:18px;margin:0 0 6px;color:var(--orange)}
+.shCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.shCounts button{padding:14px 5px;font-size:15px}
+.shList:empty{display:none}
+.shList{max-height:340px;overflow:auto}
+.shNotes{gap:5px}
+.shNotes button{display:flex;text-align:left;white-space:normal;gap:14px;overflow-wrap:anywhere;line-height:1.7;padding:7px 11px}
+.shNotes button b{font:600 13px/1.7 var(--mono);color:var(--orange);flex:0 0 5em}
+.shScore{background:var(--bg);padding:17px 20px;border-radius:8px}
+.shScore strong{font-size:17px;color:var(--orange);font-weight:700}
+.shScore .spread{flex-wrap:wrap}
+.shMarks{display:grid;gap:5px}
+.shMarks>div{display:grid;gap:15px;align-items:center;grid-template-columns:3.5em minmax(0,1fr) 4em;font-size:12px}
+.shMarks b{color:var(--muted);font-weight:normal}
+.shMarks code{text-align:right;font:13px var(--mono)}
+.shRail{height:14px;background:repeating-linear-gradient(90deg,transparent 0 calc(6.25% - 1px),var(--line) calc(6.25% - 1px) 6.25%),var(--panel);border-radius:2px;position:relative;overflow:hidden}
+.shRail span{height:100%;display:block;position:absolute;top:0;min-width:2px;opacity:.95}
+#sheetView .muted{color:var(--muted);font-size:12px}
+#sheetView form textarea{font-size:14px}
+@media(max-width:740px){
+ #dialog:has(#sheetView){padding:14px}
+ #sheetView .pair,#sheetView .trio{grid-template-columns:minmax(0,1fr)}
+ #sheetView .quart,.shCounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sheetView .roomTabs{gap:8px}
+ #sheetView .roomTabs button{font-size:12px;padding:6px 0}
+ #sheetView form,.shScore,.shWelcome{padding:12px}
+ .shTools{margin-left:0;gap:5px}.shTools button{font-size:12px;padding:6px}
+ .shMarks>div{gap:7px}
+ header .actions{flex-wrap:wrap;justify-content:flex-start}
+ header .actions button{padding:6px}
+ dialog .pair button{white-space:normal}
+}
+@media(max-width:410px){header .actions button{font-size:11px;padding:6px 4px}.shNotes button{gap:5px}.shNotes button b{flex:0 0 3.7em}}
 </style></head><body>
 <header>
 <div class="brand"><svg viewBox="0 0 31 28" width="29" fill="currentColor"><path d="M0 2h9l6 11L21 2h9L19 20v6h-8v-6z"/><path fill="#131517" d="m12 0 4 8 4-8z"/></svg><strong>YAN</strong><span>Director</span></div>
 <div class="project"><button data-a="settings" id="title"></button><span id="meta" class="mono"></span></div>
-<div class="actions"><span id="saved"></span><button data-a="room" id="roomOpen">导演交接</button><button data-a="new" class="plain">＋ 新建</button><button data-a="load">导入</button><button data-a="export" class="primary">导出制片包 ↗</button></div>
+<div class="actions"><span id="saved"></span><button data-a="sheet" id="sheetOpen">制作核对</button><button data-a="room" id="roomOpen">导演交接</button><button data-a="new" class="plain">＋ 新建</button><button data-a="load">导入</button><button data-a="export" class="primary">导出制片包 ↗</button></div>
 </header>
 <main>
 <aside class="rail">
@@ -139,7 +190,7 @@ footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted)}footer
 <section id="inspector"></section>
 </aside>
 </main>
-<footer><div><i></i><span id="backend">离线工作台</span> <span id="origin"></span><button data-a="theme" class="plain" id="theme">深色</button></div><div class="actions"><button data-a="undo" class="plain" id="undo">↶ 撤销</button><button data-a="json" class="plain">另存工程</button><button data-a="help" class="plain">使用指南</button><button data-a="feedback" class="plain">自愿反馈</button><small class="mono">V 0.3 RC1</small></div></footer>
+<footer><div><i></i><span id="backend">离线工作台</span> <span id="origin"></span><button data-a="theme" class="plain" id="theme">深色</button></div><div class="actions"><button data-a="undo" class="plain" id="undo">↶ 撤销</button><button data-a="json" class="plain">另存工程</button><button data-a="help" class="plain">使用指南</button><button data-a="feedback" class="plain">自愿反馈</button><small class="mono">V 0.3 RC2</small></div></footer>
 <dialog id="dialog"></dialog><div id="notice" role="status" hidden></div>
 <input type="file" id="batchfile" webkitdirectory multiple hidden>
 <input hidden id="baseline" type="file" accept=".json,application/json"><input hidden id="jsonfile" type="file" accept=".json,application/json"><input hidden id="picture" type="file" accept="video/*,image/*"><input hidden id="audiofile" type="file" accept="audio/*"><audio id="audio" preload="metadata"></audio>
@@ -207,6 +258,7 @@ function normalize(raw){
  let fps=option(+raw.fps,[24,25,30],24),mode=option(raw.mode,Object.keys(modes),'chorus');
  let p={format:'YAN/1',title:str(raw.title,80)||'未命名短片',brief:str(raw.brief,5000),origin:str(raw.origin,40)||'导入工程',fps,ratio:option(raw.ratio,ratios,'16:9'),mode,style:str(raw.style)||styles[mode],model:option(raw.model,models,'通用'),limit:num(raw.limit,0,100,0),groupSec:num(raw.groupSec,0,600,0),target:num(raw.target,0,10000000,0)};
  if(raw.room!=null)p.room=YanRoom.normalize(raw.room,mode);
+ if(raw.sheet!=null)p.sheet=YanSheet.normalize(raw.sheet);
  let seen=new Set(),groups=new Set(),prev;
  p.shots=raw.shots.map((v,i)=>{
    if(!v||!str(v.action))throw Error('第 '+(i+1)+' 镜缺少可见动作。');
@@ -237,7 +289,7 @@ function normalize(raw){
 }
 function legacy(arr){
  if(!Array.isArray(arr)||!arr.length||!arr.every(g=>Array.isArray(g?.shots)&&g.shots.length&&typeof g.id==='string'&&/^S\d{2,5}-P\d{2,5}$/.test(g.id)&&g.shots.every(s=>Number.isInteger(s?.f)&&s.f>0&&s.f<=36000)))throw Error('无法识别镜组映射或帧数。');
- return normalize({title:'V4.1 · 导入时间线',origin:'旧版映射 · 24 fps',mode:'chorus',fps:24,model:'HappyWan',style:'以原项目分镜、人物母版及运镜为准。',brief:arr.map(g=>g.id+' '+str(g.title)).join(' / '),shots:arr.flatMap(g=>g.shots.map(s=>{
+ return normalize({title:'V4.1 · 导入时间线',origin:'旧版映射 · 24 fps',mode:'chorus',fps:24,model:'通用',style:'以原项目分镜、人物母版及运镜为准。',brief:arr.map(g=>g.id+' '+str(g.title)).join(' / '),shots:arr.flatMap(g=>g.shots.map(s=>{
  const c=s.cam||'',size=/特写|微距|极近/.test(s.size)?'特写':/近/.test(s.size)?'近景':/远|大全景/.test(s.size)?'远景':/全景|广角/.test(s.size)?'全景':'中景';
  return {scene:g.id.split('-')[0],group:g.id.split('-')[1],id:s.id,subject:g.title,beats:g.scene,action:s.desc,frames:s.f,lens:s.lens,size,move:/绕/.test(c)?'环绕':/拉|后退/.test(c)?'拉远':/横移/.test(c)?'横移':/跟/.test(c)?'跟随':/推/.test(c)?'推近':'固定',camera:[str(s.size),str(c)].filter(Boolean).join('。'),check:[s.check,g.check].filter(Boolean).join(' '),role:g.ref,required:[s.pic,s.video].filter(Boolean).join('，'),sound:g.music?'核对原音乐片段 '+g.music:''};
  }))});
@@ -313,7 +365,7 @@ function prompt(p,shots,one=false){
   if(ref==='图定造型，视频管机位')a.push('以图定人物、材质与表演姿态。无声视频只约束机位和空间路径，不沿用灰模外观和肢体僵硬感。');
   if(ref==='仅图'||ref==='视频仅供本地预演')a.push('只用图片锁定构图和造型，动作按文字完成。');
   if(ref==='纯文字')a.push('本镜按文字执行，不依赖外部参考。');
-  const refs=split(x.asset).filter(v=>ref!=='纯文字'&&(!['仅图','视频仅供本地预演'].includes(ref)||!(/\.(mp4|mov|webm|mkv)\b|视频|运镜预演/i.test(v))));
+  const refs=(p.sheet?YanSheet.refs(p,x):split(x.asset)).filter(v=>ref!=='纯文字'&&(!['仅图','视频仅供本地预演'].includes(ref)||!(/\.(mp4|mov|webm|mkv)\b|视频|运镜预演/i.test(v))));
   if(refs.length)a.push('参考顺序 '+refs.join(' → '));
   if(x.ref==='已有首帧'&&ref!=='纯文字')a.push('沿用所给首帧，从画面已有状态自然延续。保留尚未发生的动作及其反应。');
   else if(x.start)a.push('起幅 '+x.start);
@@ -537,6 +589,443 @@ globalThis.YanRoom = (() => {
   }
   return {demo,starters,starter,frameAt,routes,phases,modes,evidence,decisions,refs,origins,qc,approval,shipping,marking,normalize,note,read,timing,status,checks,brief,report};
 })();
+</script><script>'use strict';
+// Human-authored production notes. No paths are dereferenced and no media is uploaded.
+globalThis.YanSheet=(()=>{
+  const Y=globalThis.Yan, R=globalThis.YanRoom;
+  const roles=['起幅','中段姿势','落幅','无声运镜','外观参考','母轨','节拍试听','同期','动作拟音','配音','生成回片','字幕','其他'];
+  const scopes=['待核','仅本地','可交模型','可公开展示','可交模型及公开展示'];
+  const lanes=['对白','歌词','叙事'], bands=['下','上','中'];
+  const kinds=['无','局部亮度','物体形变','短促推近','色块','其他'];
+  const work=['分镜','预演','回片','精剪','声音','字幕','交付'];
+  const text=(v,max=180)=>{
+    if(v==null)return '';
+    if(typeof v!=='string'||v.length>max||/[\x00-\x08\x0B\x0C\x0E-\x1f]/.test(v))throw Error('制作单文字无效或长度超过 '+max+' 字。');
+    return v.trim()
+  };
+  const obj=v=>{
+    if(!v||Array.isArray(v)||typeof v!=='object')throw Error('制作单需要对象。');
+    return v;
+  };
+  const rows=(v,n,fn)=>{
+    if(v==null)return [];
+    if(!Array.isArray(v)||v.length>n)throw Error('制作单条目超出上限 '+n+'。');
+    return v.map(x=>fn(obj(x)));
+  };
+  const pick=(v,menu)=>{if(!menu.includes(v))throw Error('未知制作单选项。');return v};
+  const num=(v,n=99999999)=>{
+    if(v===null||v===undefined||v==='')return null;
+    if(!['string','number'].includes(typeof v)||!/^\d{1,8}$/.test(String(v))||+v>n)throw Error('帧号必须是非负整数，未知请留空。');
+    return +v;
+  };
+  function shot(v){
+    if(!/^F\d{2,5}$/.test(text(v,6)))throw Error('请核对制作单的镜号。');
+    return v.trim();
+  }
+  function day(v){
+    const t=text(v,10);if(!t)return '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(t)||!Number.isFinite(Date.parse(t))||new Date(t).toISOString().slice(0,10)!==t)throw Error('请用有效的 YYYY-MM-DD 日期。');
+    return t;
+  }
+  function asset(v){
+    const a={id:v.id==='*'?'*':shot(v.id),name:text(v.name,120),role:pick(v.role,roles),
+      source:text(v.source),scope:pick(v.scope,scopes),proof:text(v.proof),
+      target:text(v.target,80),tool:text(v.tool,80),version:text(v.version,60),date:day(v.date),
+      conditions:text(v.conditions,350),limits:text(v.limits,350),receipt:text(v.receipt,100)};
+    if(!a.name||/[,，、;；\r\n\\/]/.test(a.name))throw Error('请填写单个素材代号，不含路径、换行或分隔符。');
+    return a;
+  }
+  function anchor(p){
+    const w=R.read(p);
+    return {rev:w.rev,track:w.track,fps:p.fps,cut:p.shots.map(s=>[s.id,s.frames,Y.sourceIn(s),s.take].join('.')).join('|')};
+  }
+  function bind(d){
+    const v=obj(d);
+    const res={rev:text(v.rev,40),track:text(v.track,120),fps:pick(v.fps,[24,25,30]),cut:text(v.cut,18000)};
+    if(!/^F\d{2,5}\.\d{1,5}\.\d{1,6}\.\d{1,4}(\|F\d{2,5}\.\d{1,5}\.\d{1,6}\.\d{1,4}){0,499}$/.test(res.cut))throw Error('缺失有效剪点快照。');
+    return res;
+  }
+  function drift(p,b,ref=anchor(p)){
+    return [['rev','工作版'],['track','母轨'],['fps','帧率'],['cut','剪点或源片']].filter(([key])=>b[key]!==ref[key]).map(z=>z[1]);
+  }
+  function accent(v){
+    const a={id:shot(v.id),anchor:bind(v.anchor),type:pick(v.type,kinds),
+      start:num(v.start),span:num(v.span,36000),protect:num(v.protect),foley:text(v.foley,350),
+      reveal:text(v.reveal,350),phrase:text(v.phrase,240)};
+    if(a.type==='无'){a.start=null;a.span=null}
+    else if(a.start===null||!a.span)throw Error('使用冲击效果时需要镜内起帧与正整数持续帧数。');
+    return a;
+  }
+  function trial(v){
+    const t={id:shot(v.id),anchor:bind(v.anchor),stage:pick(v.stage,work),evidence:pick(v.evidence,R.evidence),
+      problem:text(v.problem,500),keep:text(v.keep,500),change:text(v.change,500),result:text(v.result,500),
+      exception:text(v.exception,500)};
+    if(!t.problem||!t.keep||!t.change)throw Error('请写清问题、保护项和这次只改的一处。');
+    return t;
+  }
+  const timing=/^(\d\d):([0-5]\d):([0-5]\d),(\d{3})[ \t]+-->[ \t]+(\d\d):([0-5]\d):([0-5]\d),(\d{3})$/;
+  const millis=(m,i)=>((+m[i]*60+ +m[i+1])*60+ +m[i+2])*1000+ +m[i+3];
+  // A frame is displayed if its presentation timestamp lies in [in, out).
+  function parse(body,fps){
+    pick(fps,[24,25,30]);
+    const raw=text(body,300000).replace(/\r\n?/g,'\n');
+    if(!raw||raw.includes('\uFFFD'))throw Error('需要非空 UTF-8 SRT 字幕。');
+    const parts=raw.split(/\n(?:[ \t]*\n)+/);
+    if(parts.length>1500)throw Error('每轨最多 1500 条字幕。');
+    return parts.map((block,i)=>{
+      const [id,stamp,...lines]=block.split('\n'),m=timing.exec(stamp?.trim()||'');
+      const msg=lines.join('\n').trim();
+      if(!/^\d{1,8}$/.test(id.trim())||!m||!msg||msg.length>800||msg.includes('-->'))throw Error('第 '+(i+1)+' 块需含序号、标准毫秒时间行和正文，各块以空行分隔。');
+      const a=millis(m,1),b=millis(m,5);
+      if(b<=a)throw Error('第 '+(i+1)+' 条的结束应晚于开始。');
+      return {i:i+1,a,b,from:Math.ceil(a*fps/1000),until:Math.ceil(b*fps/1000),msg};
+    });
+  }
+  function subtitle(v){
+    const d={lane:pick(v.lane,lanes),band:pick(v.band,bands),anchor:bind(v.anchor),body:text(v.body,300000).replace(/\r\n?/g,'\n')};
+    parse(d.body,d.anchor.fps);return d;
+  }
+  function normalize(v){
+    obj(v);
+    if(v.format!=='YAN/sheet/1')throw Error('未知制作单版本。');
+    const q={format:v.format,assets:rows(v.assets,1000,asset),accents:rows(v.accents,500,accent),
+      subs:rows(v.subs,3,subtitle),trials:rows(v.trials,300,trial)};
+    for(const [list,id] of [[q.assets,r=>r.id+'|'+r.name],[q.accents,r=>r.id],[q.subs,r=>r.lane]]){
+      if(new Set(list.map(id)).size!==list.length)throw Error('重复的素材、镜头重音或字幕轨。');
+    }
+    return q;
+  }
+  const read=p=>p.sheet||normalize({format:'YAN/sheet/1'});
+  const keys={assets:v=>v.id+'|'+v.name,accents:v=>v.id,subs:v=>v.lane};
+  function update(p,section,v){
+    const q=read(p);
+    if(!Object.hasOwn(keys,section)&&section!=='trials')throw Error('制作单分区无效。');
+    const data={...v};
+    if(section!=='assets')data.anchor=anchor(p);
+    if(section!=='subs'&&!(section==='assets'&&v.id==='*')&&!p.shots.some(s=>s.id===v.id))throw Error('未找到该镜头。');
+    const list=q[section].slice(),key=keys[section],index=key?list.findIndex(x=>key(x)===key(data)):-1;
+    if(index===-1)list.push(data);else list[index]=data;
+    return Y.normalize({...p,sheet:{...q,[section]:list}});
+  }
+  function remove(p,section,index){
+    const q=read(p);
+    if(!Object.hasOwn(keys,section)||!Number.isInteger(index)||!q[section][index])throw Error('请核对要移除的条目。');
+    return Y.normalize({...p,sheet:{...q,[section]:q[section].filter((_,i)=>i!==index)}});
+  }
+  function finish(p,index,result,exception){
+    const q=read(p),row=q.trials[index];
+    if(!Number.isInteger(index)||!row||row.result)throw Error('请选择尚未复看的记录。');
+    if(!text(result,500)||!text(exception,500))throw Error('请写下复看依据、结论与适用限制。');
+    const trials=q.trials.map((t,i)=>i===index?{...t,result,exception}:t);
+    return Y.normalize({...p,sheet:{...q,trials}});
+  }
+  function demo(){
+    let p=R.demo();
+    const s=p.shots[4],id=s.id;
+    s.required='红椅造型，滑行运镜';s.asset='红椅造型，听拍片段';s.direction.ref='图定造型，视频管机位';
+    p=update(p,'assets',{id,name:'红椅造型',role:'外观参考',source:'练习用虚构原画',scope:'可交模型',proof:'练习 A'});
+    p=update(p,'assets',{id,name:'听拍片段',role:'节拍试听',source:'练习用虚构音轨',scope:'仅本地',proof:'练习 B'});
+    p=update(p,'accents',{id,type:'短促推近',start:64,span:4,protect:66,phrase:'椅脚停，最后一只鞋还没退。',
+      foley:'椅脚摩擦声在停车处断掉。留空，等鞋底蹭地。',reveal:'保留迟一步的脚尖，看清她想坐。'});
+    p=update(p,'subs',{lane:'歌词',band:'下',body:'1\n00:00:13,500 --> 00:00:14,500\n谁先坐下'});
+    p=update(p,'subs',{lane:'叙事',band:'下',body:'1\n00:00:13,600 --> 00:00:14,800\n还剩一把椅子'});
+    return update(p,'trials',{id,stage:'精剪',evidence:'文字',problem:'椅脚停在重拍之后，推近可能挡住迟疑。',
+      keep:'锁定母轨、椅子方向和退步。',change:'先关掉推近。看完前后各一镜，再问谁想坐。'});
+  }
+  function inventory(p){
+    const m=new Map(read(p).assets.map(a=>[a.id+'|'+a.name,a]));
+    const all=[],used=new Set();
+    for(const s of p.shots){
+      const need=Y.split(s.required),mounted=Y.split(s.asset);
+      for(const k of new Set([...need,...mounted])){
+        const a=m.get(s.id+'|'+k)||m.get('*|'+k);
+        const status=mounted.includes(k)?'已登记':'缺挂载';
+        all.push({id:s.id,name:k,order:mounted.indexOf(k)+1,need:need.includes(k),status,a});
+        if(a)used.add(a);
+      }
+    }
+    for(const a of m.values())if(!used.has(a))all.push({id:a.id,name:a.name,order:0,need:false,status:'仅清单',a});
+    return all;
+  }
+  const supplied=x=>!!x&&!/^(?:[-—?？]+|无|未知|不详|待填|待查|待验|待核(?:实)?|未核(?:实)?|未确认|未提供|未记录|unknown|n\/?a|tbd)$/i.test(x.trim());
+  const eligible=a=>!!(a&&a.scope.includes('可交模型')&&supplied(a.proof)&&supplied(a.source));
+  function suits(a,ref){
+    if(ref==='纯文字')return false;
+    if(['仅图','视频仅供本地预演'].includes(ref))return ['起幅','中段姿势','落幅','外观参考'].includes(a.role);
+    return true;
+  }
+  function refs(p,s){
+    const list=read(p).assets;
+    return Y.split(s.asset).filter(name=>{
+      const a=list.find(v=>v.id===s.id&&v.name===name)||list.find(v=>v.id==='*'&&v.name===name);
+      return eligible(a)&&suits(a,s.direction?.ref);
+    });
+  }
+  function checks(p){
+    const q=read(p), issues=[],total=Y.sum(p.shots),base=anchor(p),map=new Map(p.shots.map(s=>[s.id,s]));
+    const add=(code,id,msg)=>issues.push({code,id,msg});
+    const stale=(r,label)=>{
+      const bad=drift(p,r.anchor,base);
+      if(bad.length)add('stale',r.id||'',label+' 的'+bad.join('、')+'已改变，请按新时间线复核。');
+      return bad.length>0;
+    };
+    if(!base.rev||!base.track)add('source','','请在导演交接里登记工作版和母轨版本。无母轨可记“无声”。');
+    for(const a of q.assets){
+      if(a.id!=='*'&&!map.has(a.id))add('orphan',a.id,a.name+' 的原镜已移除。');
+      if(a.scope==='待核'||!supplied(a.source)||!supplied(a.proof))add('rights',a.id,a.name+' 缺少来源、使用范围或依据，请留在本地核对。');
+      if(a.role==='生成回片'&&![a.tool,a.version,a.receipt,a.date,a.conditions,a.limits].every(supplied))
+        add('evidence',a.id,a.name+' 缺少实际模型、版本、回执代号、日期、条件或限制。目标模型不能作证。');
+    }
+    for(const r of inventory(p)){
+      if(r.status==='缺挂载')add('missing',r.id,r.name+' 是必需项，未登记挂载。');
+      if(!r.a)add('unlisted',r.id,r.name+' 没有来源清单。');
+      else if(r.order&&!eligible(r.a))add('local',r.id,r.name+' 已登记挂载，但没有完整的交模型依据。');
+      else if(r.order&&!suits(r.a,map.get(r.id)?.direction?.ref))add('conflict',r.id,r.name+' 和本镜的参考分工不符，已从提示词参考顺序排除。');
+      if(r.order&&['母轨','节拍试听'].includes(r.a?.role))add('music',r.id,r.name+' 列在挂载顺序中。若只供本地听拍，移出提交清单。');
+    }
+    const chars=[],ranges=[];
+    for(const s of p.shots){
+      const d=s.direction;if(!d)continue;
+      const t=R.timing(p,s);
+      if(d.hit!==null&&d.hit>=s.frames)add('hit',s.id,'触点超出镜内范围。');
+      if(d.beat!==null&&d.beat>=total)add('beat',s.id,'声音重拍超出全片。');
+      if(d.beat!==null&&(!d.track||d.track!==base.track))add('track',s.id,'重拍的母轨版本不符或未填写，请重听。');
+      if(t.delta)add('offset',s.id,'动作比声音'+(t.delta>0?'晚 ':'早 ')+Math.abs(t.delta)+' 帧。原速复听后决定是否保留。');
+    }
+    for(const a of q.accents){
+      const s=map.get(a.id);if(!s){add('orphan',a.id,'重音原镜已移除。');continue}
+      if(stale(a,'重音'))continue;
+      if(a.protect!==null&&a.protect>=s.frames)add('rest',a.id,'保护反应的起帧超出镜内范围。');
+      if(a.type==='无')continue;
+      const end=a.start+a.span;
+      if(end>s.frames)add('overrun',a.id,'冲击效果越过切点 '+(end-s.frames)+' 帧。');
+      if(a.protect!==null&&end>a.protect)add('mask',a.id,'效果侵入反应保护段。先试一次无效果版本。');
+      const pos=Y.tc(p,s)+a.start;
+      ranges.push({id:s.id,start:pos,end:pos+a.span});
+    }
+    for(const track of q.subs){
+      if(stale(track,track.lane))continue;
+      let previous=null,furthest=-1;
+      for(const c of parse(track.body,p.fps)){
+        const label=track.lane+' #'+c.i;
+        if(c.b*p.fps>1000*total)add('subtitle-end','',label+' 超出成片末尾。');
+        if(c.until<=c.from)add('invisible','',label+' 没有覆盖可显示帧。');
+        if(previous&&previous.a>c.a)add('order','',label+' 起点早于上一条。');
+        else if(c.a<furthest)add('overlap','',label+' 与本轨前字幕重叠。');
+        previous=c;furthest=Math.max(c.b,furthest);
+        if(c.until>c.from){
+          const hits=ranges.filter(hit=>c.from<hit.end&&c.until>hit.start);
+          if(hits.length)add('impact-text',hits[0].id,label+' 与冲击画面同帧。'+(hits.length>1?'共 '+hits.length+' 处。':'')+'原速检查识读。');
+        }
+        chars.push({...c,label,lane:track.lane,band:track.band});
+      }
+    }
+    chars.sort((a,b)=>a.from-b.from);
+    const active=new Map();
+    for(const c of chars){
+      if(c.until<=c.from)continue;
+      for(const z of active.values())if(c.lane!==z.lane&&c.band===z.band&&c.from<z.until)
+        add('collision','',z.label+' 和 '+c.label+' 同时占用'+c.band+'区。');
+      const k=c.lane+'|'+c.band;if((active.get(k)?.until||-1)<c.until)active.set(k,c);
+    }
+    for(const t of q.trials){
+      if(!t.result)add('pending',t.id,'试改尚无复看结果。');
+      if(t.result&&!t.exception)add('limit',t.id,'补写可能不适用的情形，避免把一次结果当作定律。');
+    }
+    return issues;
+  }
+  const shown=x=>x==null||x===''?'未填':String(x);
+  function report(p){
+    const q=read(p),ref=anchor(p),issues=checks(p);
+    return ['制作核对 · '+p.title,'工作版 '+shown(ref.rev)+' / 母轨 '+shown(ref.track)+' / '+p.fps+' fps / '+Y.sum(p.shots)+' 帧',
+      '这是人工登记与时码比较，不验证授权、音频内容、实际提交或成片效果。','',
+      '需要复看 '+issues.length+' 处',...issues.map(a=>[a.id,a.msg].filter(Boolean).join('  ')),
+      '','重拍 / 触点 / 冲击效果 / 反应保护（出点不含）',
+      ...p.shots.filter(s=>s.direction||q.accents.some(a=>a.id===s.id)).map(s=>{
+        const n=R.note(s.direction||{}),a=q.accents.find(v=>v.id===s.id),t=R.timing(p,s);
+        const pos= a&&drift(p,a.anchor,ref).length?'旧版重音待复核':a&&a.type!=='无'?a.type+' 镜内 ['+a.start+','+(a.start+a.span)+')':'无冲击';
+        return [s.id,'重拍 '+shown(n.beat),'全片触点 '+shown(t.hit),'帧差 '+shown(t.delta),
+          pos,'镜内保护 '+shown(a?.protect),a?.phrase,a?.foley,a?.reveal].filter(Boolean).join(' | ');
+      }),'','字幕（SRT 不含屏幕位置）',...q.subs.map(r=>[r.lane,r.band+'区',parse(r.body,r.anchor.fps).length+' 条',drift(p,r.anchor,ref).length?'旧版待复核':'当前快照'].join(' | ')),
+      '','失败复盘（历史记录保留原版本）',...q.trials.map(r=>[r.id,r.anchor.rev,r.anchor.track,r.stage,r.evidence,'问题 '+r.problem,
+        '保留 '+r.keep,'只改 '+r.change,'复看 '+(r.result||'待验'),'限制 '+(r.exception||'待验')].join(' | '))].join('\n');
+  }
+  function csv(p){
+    const cells=[['镜号','标识','必需','挂载顺序','清单状态','用途','来源','范围','依据代号','预定模型','实际模型','版本','日期','回执代号','测试条件','适用限制']];
+    for(const {id,name,need,order,status,a} of inventory(p))
+      cells.push([id,name,need?'是':'否',order||'',status,a?.role,a?.source,a?.scope,a?.proof,a?.target,a?.tool,a?.version,a?.date,a?.receipt,a?.conditions,a?.limits]);
+    return '\uFEFF'+cells.map(row=>row.map(YanPack.cell).join(',')).join('\r\n')+'\r\n';
+  }
+  function outputs(p){
+    const q=read(p),files=[['04_总表与进度/项目资产清单.csv',csv(p)],['05_校验/制作复核.txt',report(p)]];
+    for(const t of q.subs)if(!drift(p,t.anchor).length)files.push(['08_字幕/'+t.lane+'.srt',t.body.replace(/\n/g,'\r\n')+'\r\n']);
+    return files;
+  }
+  return {roles,scopes,lanes,bands,kinds,work,anchor,drift,parse,normalize,read,update,remove,finish,demo,inventory,refs,checks,report,csv,outputs};
+})();
+</script><script>'use strict';
+globalThis.YanSheetUI=({$,h,btn,area,field,sel,block,modal,toast,download,get,install,go,room})=>{
+  const S=YanSheet,R=YanRoom,Y=Yan;
+  const tabs=['总览','资产清单','节奏与声音','字幕','失败复盘'];
+  const number=(name,title,v)=>field(name,title,v,'number','min="0" step="1"');
+  const hint=t=>'<p class="muted">'+h(t)+'</p>';
+  const tag=(name,label,i,c='')=>btn('sh-'+name,label,c,'data-idx="'+i+'"');
+  const submit=t=>'<button class="primary" type="submit">'+h(t)+'</button>';
+  const row=(t,...buttons)=>'<div class="shRow"><p>'+h(t)+'</p><div>'+buttons.join('')+'</div></div>';
+  const form=(key,html,title)=>'<form data-kind="'+key+'">'+html+submit(title)+'</form>';
+  const sample='试做「晚了四帧」';
+  let dirty=false;
+  function discard(){return !dirty||!$('#sheetView')||confirm('本页还有未保存的输入，要舍弃吗？')}
+  function demo(){
+    if(!confirm('载入练习会替换当前工程，断开临时挂载的媒体。已另存需要的工程吗？'))return;
+    install(S.demo(),4,true);open(2);
+  }
+  function graph(p,s,a){
+    const line=(tag,n,span,color)=>{
+      const x=100*Math.max(0,Math.min(s.frames,n))/s.frames;
+      const w=100*Math.min(s.frames-n,span)/s.frames;
+      const bar=n===null||n<0||n>=s.frames?'':'<span style="left:'+x+'%;width:'+w+'%;background:var(--'+color+')"></span>';
+      return '<div><b>'+tag+'</b><div class="shRail">'+bar+'</div><code>'+h(n===null?'—':n)+'</code></div>';
+    };
+    const d=R.note(s.direction||{}),t=R.timing(p,s),diff=t.delta===null?'待标定':t.delta===0?'同帧':
+      '动作'+(t.delta>0?'晚':'早')+Math.abs(t.delta)+' 帧';
+    return '<div class="shScore"><div class="spread"><strong>'+h(s.id)+'　'+diff+'</strong><small>全片 ['+t.a+', '+t.b+') · '+p.fps+' fps</small></div>'+
+      '<div class="shMarks">'+line('重拍',d.beat===null?null:d.beat-t.a,1,'green')+line('动作',d.hit,1,'orange')+
+      line('冲击',a?.start??null,a?.span||1,'orange')+line('反应',a?.protect??null,s.frames,'green')+
+      '</div>'+hint('右列为已保存的镜内帧号。从 0 开始，切出帧不计。画条仅示意登记位置。')+'</div>';
+  }
+  function open(tab=0,edit=-1){
+    const {p,at}=get(),s=p.shots[at],q=S.read(p),w=R.read(p),notes=S.checks(p);
+    const warn=a=>{const d=S.drift(p,a.anchor);return d.length?'旧版 · '+d.join('、')+'已变':'当前快照'};
+    const nav='<div class="roomTabs">'+tabs.map((label,i)=>tag('tab',label,i,tab===i?'sel':'')).join('')+'</div>';
+    const jump=sel('cursor',Object.fromEntries(p.shots.map((v,i)=>[i,v.id+'　'+v.action.slice(0,32)])),at,'工作镜头');
+    const menu='<div class="shTools">'+[btn('sh-save','另存工程'),btn('sh-csv','清单 CSV'),btn('sh-report','复核 TXT')].join('')+'</div>';
+    const header='<div class="shIntro"><strong>'+h(p.title)+'</strong><span>'+h([w.rev||'版本待填',w.track||'母轨待填',p.fps+' fps'].join('　/　'))+'</span>'+menu+'</div>';
+    const category={local:1,conflict:1,music:1,rights:1,missing:1,unlisted:1,evidence:1,offset:2,track:2,beat:2,hit:2,mask:2,overrun:2,rest:2,pending:4,limit:4};
+    const related=n=>category[n.code]??(n.code==='source'?0:n.id&&n.code!=='impact-text'?2:3);
+    const messages=notes.filter(n=>!tab||(related(n)===tab&&(tab!==2||n.id===s.id))||(tab===2&&n.code==='impact-text'&&n.id===s.id));
+    const summary=messages.length?'<div class="shNotes">'+messages.slice(0,tab?5:16).map(n=>
+      '<button type="button" data-a="sh-check" data-idx="'+notes.indexOf(n)+'"><b>'+h(n.id||'全片')+'</b>'+h(n.msg)+'</button>').join('')+
+      (messages.length>(tab?5:16)?hint('其余条目见「复核 TXT」。'):'')+'</div>':'';
+    let body='';
+    if(tab===0){
+      body='<div class="shWelcome"><div><h3>先听那一下，再看谁慢了半拍。</h3><p>载入红椅练习，找出动作晚了几帧，试着保留最后一人的迟疑。例中的素材、轨道和授权代号均为虚构。</p></div>'+
+        btn('sh-demo',sample,'primary')+'</div>'+
+        '<div class="shCounts">'+[[q.assets.length,'项资产'],[q.accents.length,'镜重音'],[q.subs.length,'轨字幕'],[q.trials.length,'次试改']].map(([v,t],i)=>tag('tab',v+' '+t,i+1)).join('')+'</div>'+
+        row('换剪点、帧率、工作版或母轨后，旧记录会提示重核。',btn('sh-room','登记版本与母轨'))+
+        '<h3>需要复看 '+notes.length+' 处</h3>'+summary+hint('核对人工填写的记录和帧号。请另验真实文件、授权、声音与观众反应。工程、表格及制片包均含内部信息，只在团队内使用。');
+    }
+    if(tab===1){
+      const a=q.assets[edit]||{id:s.id};
+      const use=sel('id',Object.fromEntries([['*','全片共用'],...p.shots.map(v=>[v.id,v.id])]),a.id,'适用镜头');
+      body=jump+form('links',block(field('required','本镜必需 · 逗号分隔',s.required,'text','maxlength="1500"'),field('asset','给模型的预排顺序 · 逗号分隔',s.asset,'text','maxlength="1500"')),
+        '保存本镜顺序')+hint('制作单启用后，提示词只列出来源和依据齐备、允许交模型且符合参考分工的预排项。不会传送文件。')+summary+
+        '<h3>'+(edit<0?'新增来源':'编辑来源')+'</h3>'+hint('使用代号。不要粘贴账号、链接、令牌、合同或原始任务编号。全片同名项可被镜头专用项覆盖。')+
+        form('assets',block(use,field('name','单项代号',a.name,'text','required maxlength="120"'),sel('role',S.roles,a.role,'用途'))+
+        block(field('source','来源',a.source),sel('scope',S.scopes,a.scope,'使用范围'),field('proof','授权依据代号',a.proof))+
+        '<details '+(a.role==='生成回片'||a.tool||a.target?'open':'')+'><summary>计划和实际生成记录 · 回片需填写</summary><div class="shStack">'+
+        block(field('target','计划模型',a.target),field('tool','实际工具 / 模型',a.tool),field('version','实际版本',a.version))+
+        block(field('date','实际日期',a.date,'date'),field('receipt','本地凭据代号',a.receipt))+
+        block(area('conditions','输入、规格与条件',a.conditions),area('limits','限制和未测项',a.limits))+'</div></details>',
+        edit<0?'登记来源':'保存来源')+
+        '<h3>已登记 '+q.assets.length+' 项</h3><div class="shList">'+q.assets.map((v,i)=>row((v.id==='*'?'全片':v.id)+'  /  '+v.name+' · '+v.role+' · '+v.scope,tag('edit','编辑',i),tag('del','移除',i))).join('')+'</div>';
+    }
+    if(tab===2){
+      const d=R.note(s.direction||{}),a=q.accents.find(v=>v.id===s.id);
+      body=jump+graph(p,s,a)+summary+(a&&S.drift(p,a.anchor).length?hint('上图包含旧版标记。与当前素材逐项对照，再保存。'):'')+
+        form('accents',block(number('beat','重拍 · 全片帧',d.beat),number('hit','动作接触 · 镜内帧',d.hit),sel('origin',R.origins,d.origin,'重拍依据'))+
+        block(sel('type',S.kinds,a?.type,'冲击效果'),number('start','效果起帧 · 镜内',a?.start),number('span','持续帧数',a?.span),number('protect','反应起帧 · 镜内',a?.protect))+
+        field('phrase','听到什么，画面发生什么',a?.phrase)+block(area('foley','拟音落点与留白',a?.foley),area('reveal','要看清谁的反应',a?.reveal)),
+        '按当前时间线保存重音')+hint('只改登记值不会实际移动素材。原速连看前后镜，保留一遍无效果版。若故意错拍，在复盘里写下理由。');
+    }
+    if(tab===3){
+      const a=q.subs[edit]||{lane:S.lanes.find(x=>!q.subs.some(t=>t.lane===x))||S.lanes[0]};
+      body='<div class="shList">'+q.subs.map((v,i)=>row(v.lane+' · '+v.band+'区 · '+S.parse(v.body,v.anchor.fps).length+' 条 · '+warn(v),tag('edit','复核',i),tag('del','移除',i))).join('')+'</div>'+
+        summary+form('subs',block(sel('lane',S.lanes,a.lane,'轨道'),sel('band',S.bands,a.band,'画面区域'))+
+        '<label>选择本机 SRT 或在下方粘贴<input type="file" id="shFile" accept=".srt,text/plain"></label>'+
+        area('body','UTF-8 SRT · 以空行分隔，使用毫秒时间',a.body,6,'required maxlength="300000" placeholder="1&#10;00:00:01,000 --> 00:00:02,000&#10;请坐。"'),
+        '按当前时间线保存字幕')+hint('同名轨道会更新。过期轨保留在工程，复核前不单独导出。上中下只用于重叠提醒，SRT 不保存摆位，请在剪辑软件中检查字号与遮挡。');
+    }
+    if(tab===4){
+      const t=q.trials[edit];
+      body=(t?'<h3>'+h(t.id+' · '+t.anchor.rev+' / '+t.anchor.track+' · '+warn(t))+'</h3><p>'+h(t.problem+'　只改 '+t.change)+'</p>'+
+        form('finish',area('result','复看版本、所见与取舍',t.result)+area('exception','哪些情况不适用',t.exception),'补记结论，保留原试改'):
+        jump+form('trials',block(sel('stage',S.work,w.phase,'环节'),sel('evidence',R.evidence,'文字','实际依据'))+
+        area('problem','哪里没看懂或没听清')+block(area('keep','必须保护什么'),area('change','这一轮只改什么'))+
+        block(area('result','复看版本与结果 · 待验可留空'),area('exception','适用限制与反例')),'记录一次试改'))+
+        '<h3>试改记录 · '+q.trials.length+'</h3><div class="shList">'+q.trials.map((v,i)=>row([v.id,v.anchor.rev,v.anchor.track,v.stage,v.evidence,v.problem,'保留 '+v.keep,'只改 '+v.change,v.result||'待验',v.exception].filter(Boolean).join(' · '),v.result?'':tag('edit','补记复看',i))).reverse().join('')+'</div>';
+    }
+    modal('制作核对','<div id="sheetView">'+header+nav+body+'</div>');
+    const root=$('#sheetView'),cursor=root.querySelector('[name=cursor]');dirty=false;
+    function commit(next,msg){
+      dirty=false;install(next,at);open(tab);toast(msg);
+    }
+    root.oninput=e=>{
+      if(e.target!==cursor)dirty=true;
+      if(e.target.name==='beat')e.target.dataset.touched='1';
+    };
+    if(cursor)cursor.onchange=()=>{if(!discard()){cursor.value=at;return}go(+cursor.value);open(tab)};
+    if($('#shFile'))$('#shFile').onchange=async e=>{
+      const f=e.target.files[0],target=root.querySelector('[name=body]');if(!f)return;
+      try{
+        if(f.size>1048576)throw Error('字幕文件超过 1 MiB。');
+        const body=await f.text();if(!root.isConnected||get().p!==p)return;
+        const n=S.parse(body,p.fps).length;target.value=body;dirty=true;toast('读到 '+n+' 条，还未保存。');
+      }catch(err){if(root.isConnected)toast(err.message)}
+    };
+    root.onsubmit=e=>{
+      e.preventDefault();e.stopPropagation();
+      try{
+        const k=e.target.dataset.kind,v=Object.fromEntries(new FormData(e.target));
+        let next=p;
+        if(k==='links'||k==='accents'){
+          next=structuredClone(p);
+          const target=next.shots[at];
+          if(k==='links'){Object.assign(target,{asset:v.asset,required:v.required});next.sheet=S.read(p)}
+          else{
+            const d=R.note(target.direction||{});
+            const recheck=d.track!==w.track||d.origin==='字幕估计'&&!['待测','字幕估计'].includes(v.origin);
+            if(recheck&&d.beat!==null&&v.beat===String(d.beat)&&!e.target.elements.beat.dataset.touched)
+              throw Error('母轨或落点依据已变。请重新输入或清空重拍帧。');
+            target.direction=R.note({...d,beat:v.beat,hit:v.hit,origin:v.origin,track:w.track});
+          }
+        }
+        if(k==='finish')next=S.finish(p,edit,v.result,v.exception);
+        else if(k!=='links'){
+          if(k==='assets'||k==='subs'){
+            const old=q[k].findIndex(x=>k==='assets'?x.id===v.id&&x.name===v.name.trim():x.lane===v.lane);
+            if(old!==-1&&old!==edit&&!confirm('要替换已有的同名记录吗？'))return;
+            if(edit!==-1)next=S.remove(next,k,edit);
+          }
+          next=S.update(next,k,{id:s.id,...v});
+        }
+        commit(next,'已保存。请另存工程备份。');
+      }catch(err){toast(err.message)}
+    };
+    root.onclick=e=>{
+      const el=e.target.closest('button[data-a]');if(!el)return;
+      e.stopPropagation();
+      const a=el.dataset.a,i=Number(el.dataset.idx);
+      try{
+        if(a==='sh-save')return download('YAN_project.json',JSON.stringify(p,null,2),'application/json');
+        if(a==='sh-csv')return download('YAN_assets.csv',S.csv(p),'text/csv;charset=utf-8');
+        if(a==='sh-report')return download('YAN_check.txt',S.report(p));
+        if(!discard())return;
+        if(a==='sh-tab')open(i);
+        if(a==='sh-room')room.open(0);
+        if(a==='sh-demo')demo();
+        if(a==='sh-edit')open(tab,i);
+        if(a==='sh-check'){
+          const n=notes[i],index=p.shots.findIndex(v=>v.id===n.id);
+          if(index>=0)go(index);
+          if(n.code==='source')room.open(0);else open(related(n));
+        }
+        if(a==='sh-del'&&confirm('移除这条登记？原始文件不会修改。'))commit(S.remove(p,tab===1?'assets':'subs',i),'已移除登记。');
+      }catch(err){toast(err.message)}
+    };
+  }
+  return {open,demo,discard};
+};
 </script><script>'use strict';
 globalThis.YanBridge = (()=>{
   const Y=globalThis.Yan;
@@ -792,7 +1281,7 @@ globalThis.YanReview = (() => {
 })();
 </script><script>'use strict';
 globalThis.YanFeedback = (() => {
-  const version = '0.3.0-rc.1';
+  const version = '0.3.0-rc.2';
   const labels = Object.freeze({
     outcome: Object.freeze({
       useful: '有帮助', partial: '部分有帮助', missed: '没帮上忙', pending: '还没验证'
@@ -812,7 +1301,7 @@ globalThis.YanFeedback = (() => {
     shots: ['1-10', '11-30', '31-100', '101+'],
     retakes: ['0', '1-3', '4+']
   };
-  const fields = {version: [version,'0.2.0'], ...buckets};
+  const fields = {version: [version,'0.3.0-rc.1','0.2.0'], ...buckets};
 
   // Rebuild from a closed list. Never serialize a project or echo rejected values.
   function check(value, schema) {
@@ -1086,7 +1575,7 @@ globalThis.YanPack = (() => {
         '镜头表的帧号从 0 开始，出点不计入时长。源入点优先用登记值，未填时跳过首余帧，时间线从 01:00:00:00 起算。',
         '生成最少帧 = 首余帧 + 净帧 + 尾余帧。回剪还要检查源入帧 + 净帧 + 尾余帧。若源片不足，先补拍或调整剪辑，再重新导出。',
         '异常或重复镜号会在导出目录和表中重命名，原始值保留在项目文件中。',
-        '本包仅含文本及项目数据。分享前请检查项目描述、提示词、路径及备注，避免披露私有信息。'
+        '本包仅含文本和项目数据。制作核对表、字幕、提示词、记录和路径可能带私人信息，全包只供内部使用。字幕是试排稿，不含字体与摆位。旧版变更后的字幕保留在工程中，复核后再导出。'
       ].join('\r\n')],
       ['02_素材库/归档说明.txt', '按镜号分开存放起帧、人物与服装参考、运镜预演、配音与音乐。此处未附带媒体。'],
       ['03_回片/回片建议名.txt', ['以下仅为建议文件名，不表示已生成或已通过验收。', ...rows.map(r => r.file)].join('\r\n')],
@@ -1101,6 +1590,7 @@ globalThis.YanPack = (() => {
         '预演用于核对镜头时长和机位，真实美术与表演需另行制作。'
       ].join('\r\n')]
     ];
+    if (p.sheet) files.push(...YanSheet.outputs(p));
     if (p.room || p.shots?.some(s=>s.direction||s.sourceId)) {
       files.push(['07_协作/导演交接.txt', YanRoom.report(p)]);
       if(globalThis.YanBridge)files.push(['07_协作/timeline_parsed.json', JSON.stringify(YanBridge.toHub(p),null,2)]);
@@ -1113,7 +1603,7 @@ globalThis.YanPack = (() => {
     for (const [dir, shots] of groups) files.push([dir + '整组提示词.txt', helpers.group(shots)]);
     return zip(files);
   }
-  return {build, csv, edl};
+  return {build, csv, edl, cell};
 })();
 </script><script>/* Procedural blocking diagrams. All geometry and paint stay in the SVG.
    No user strings are interpolated into attributes, markup or urls. */
@@ -1715,8 +2205,9 @@ const area=(k,t,v='',n=2,attrs='')=>'<label>'+h(t)+'<textarea name="'+k+'" rows=
 const sel=(k,opts,v,t='')=>'<label>'+h(t)+'<select name="'+k+'" aria-label="'+h(t||k)+'">'+(Array.isArray(opts)?opts.map(x=>[x,x]):Object.entries(opts)).map(([x,y])=>'<option value="'+h(x)+'" '+(String(v)===String(x)?'selected':'')+'>'+h(y)+'</option>').join('')+'</select></label>';
 const block=(...s)=>'<div class="'+(['','','pair','trio','quart'][s.length]||'pair')+'">'+s.join('')+'</div>';
 let timer,tab=0,one=true,at=0,frame=0,playing=false,token=0,history=[],links=new Map(),music='',results,offsets=[],total=0,p=Y.sample(),backend={ready:false},pending=false;
-const storeKey='yan-director-v03', dialog=$('#dialog'), audio=$('#audio');
+const storeKey='yan-director-v03-rc2', dialog=$('#dialog'), audio=$('#audio');
 const room=YanRoomUI({$,h,btn,field,area,block,sel,modal,toast,download,copy,get:()=>({p,at}),install,go});
+const sheet=YanSheetUI({$,h,btn,area,field,sel,block,modal,toast,download,get:()=>({p,at}),install,go,room});
 const screening=YanScreening({$,modal,btn,toast,get:()=>({p,frame}),go,room});
 function theme(dark){
  document.documentElement.classList.toggle('light',!dark);$('#theme').textContent=dark?'浅色':'深色';
@@ -1740,7 +2231,10 @@ function form(title,body,label,fn){
  modal(title,'<form>'+body+'<button class="primary" type="submit">'+h(label)+'</button></form>');
  $('#dialog form').onsubmit=async e=>{e.preventDefault();if(pending)return;try{await fn(Object.fromEntries(new FormData(e.target)))}catch(err){toast(err.message)}};
 }
-function record(){history.push(state());if(history.length>20)history.shift()}
+function record(){
+ history.push(state());
+ while(history.length>1&&(history.length>20||history.reduce((n,s)=>n+s.length,0)>32*1024*1024))history.shift();
+}
 function clearMedia(){stop();screening.clear();for(const l of links.values())URL.revokeObjectURL(l.url);links.clear();audio.removeAttribute('src');if(music)URL.revokeObjectURL(music);music='';$('#music').textContent='♫ 加载母轨'}
 function install(data,i=0,fresh=false){
  const next=Y.normalize(data);stop();record();if(fresh)clearMedia();p=next;at=Math.min(i,p.shots.length-1);frame=Y.tc(p,current());if(dialog.open)dialog.close();
@@ -1824,7 +2318,8 @@ function panel(){
  '<div class="spread"><h3>'+h(one?s.id:Y.key(s))+' <small> / '+Y.sec(one?needed:Y.sum(g),p.fps)+' 秒</small></h3>'+btn('copy','复制提示词','primary')+'</div>'+
  '<textarea id="prompt" readonly aria-label="完整提示词">'+h(textPrompt())+'</textarea>'+
  '<div class="muted">'+(one?'净 '+s.frames+' 帧 ＋ 首 '+s.head+' 帧 ＋ 尾 '+s.tail+' 帧。源片至少 '+needed+' 帧。':'整组按净帧连续切换，单镜余量不计入整组。')+'</div>'+
- '<div class="rule"><div class="spread"><b>参考素材</b>'+btn('assets','配置素材','plain')+'</div><p class="muted">'+h(s.asset||'尚未登记挂载顺序')+'</p></div>'+
+ '<div class="rule"><div class="spread"><b>参考素材</b>'+btn('assets','配置素材','plain')+'</div><p class="muted">'+h(s.asset||'尚未登记挂载顺序')+'</p>'+
+ (p.sheet?'<p class="muted">已按制作单筛选提示词参考顺序。请另查正文、返修要求与附件。</p>'+btn('sheet','核对制作单','plain'):'')+'</div>'+
  (local.length?btn('checks','本镜有 '+local.length+' 条核对项  →','wide'):'')+
  btn('room-tab','参考分工与节拍  ↗','wide','data-page="1"')+
  '<p class="muted">只生成文本。提交前按所用平台实际顺序核对素材和时长限制。</p>';
@@ -1934,7 +2429,7 @@ function starters(){
 function samples(){
  modal('原创示例 · 选择创作方法','<p>选择项目示例会替换当前工作区，请先另存工程。只想试听可选择下方四秒练习，保留当前工程与素材。</p>'+
  Object.keys(Y.modes).map(k=>{const v=Y.sample(k);return '<button class="example" data-sample="'+k+'"><div class="thumb">'+YanStage({...v.shots[0],demo:true},k,.5,'16:9',true)+'</div><div><strong>'+v.title+'　<small>'+Y.modes[k]+'</small></strong>'+h(v.brief)+'</div></button>'}).join('')+
- btn('study','先试一次 · 红椅盲听练习（不改工程）','primary')+btn('room-demo','双人互审示例 · 红椅错拍')+block(btn('starters','创作者任务卡'),btn('json','先另存当前工程')));
+ btn('study','先试一次 · 红椅盲听练习（不改工程）','primary')+block(btn('room-demo','双人互审示例 · 红椅错拍'),btn('sheet-example','制作核对示例 · 晚了四帧'))+block(btn('starters','创作者任务卡'),btn('json','先另存当前工程')));
 }
 function download(name,bytes,type='text/plain;charset=utf-8'){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
@@ -2009,7 +2504,7 @@ function shareFeedback(saveFile){
 $('#baseline').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  try{
-   if(file.size>12000000)throw Error('工程文件超过 12 MB。');
+   if(file.size>64*1024*1024)throw Error('工程文件超过 64 MiB。');
    const changes=YanReview.compare(toJson(await file.text()),p);
    modal('锁定版对照 · '+changes.length+' 处差异',
      '<p>'+h(file.name)+' → 当前工程。原稿未载入或改写。仅比对登记字段，不核验真实音画。</p>'+
@@ -2020,12 +2515,14 @@ $('#baseline').onchange=async e=>{
 function handle(a,el){
  if(a==='starters'){starters();return}
  if(a==='starter-copy'){copy($('[name=starterText]').value);return}
+ if(a==='sheet'){sheet.open();return}
+ if(a==='sheet-example'){sheet.demo();return}
  if(a==='study'){YanRehearsal.open({$,btn,modal});return}
  if(a==='room-demo'){install(YanRoom.demo(),4,true);room.open(2);return}
  if(a==='room'||a.startsWith('room-')){room.handle(a,el);return}
  switch(a){
  case 'theme':{const dark=document.documentElement.classList.contains('light');theme(dark);try{localStorage.setItem('yan-light',dark?'dark':'light')}catch{}break}
- case 'close':if(room.discard())dialog.close();break;
+ case 'close':if(room.discard()&&sheet.discard())dialog.close();break;
  case 'screen':screening.open();break;
  case 'director-review':showReview();break;
  case 'baseline':stop();$('#baseline').click();break;
@@ -2066,17 +2563,19 @@ function handle(a,el){
  case 'json':download('YAN_'+current().id+'_project.json',JSON.stringify(p,null,2),'application/json');break;
  case 'load':stop();$('#jsonfile').click();break;
  case 'report':download('YAN_report.txt',Y.report(p));break;
- case 'export':modal('交付 · '+p.title,'<div class="tip"><strong>'+p.shots.length+' 镜 / '+new Set(p.shots.map(Y.key)).size+' 组 / '+total+' 帧</strong>清单里有 '+results.flags.length+' 条核对信息，已采用 '+p.shots.filter(s=>s.status==='通过').length+' 镜。</div><p>ZIP 含工程 JSON、镜组与单镜提示词、CSV 镜头表、EDL 剪辑占位和校验报告。只含制作数据，不嵌入视频或音频。分享前请检查私人备注和路径。</p>'+btn('zip','下载 ZIP 制片包','primary')+block(btn('json','工程 JSON'),btn('csv','镜头表 CSV'),btn('edl','剪辑 EDL')));break;
+ case 'export':modal('交付 · '+p.title,'<div class="tip"><strong>'+p.shots.length+' 镜 / '+new Set(p.shots.map(Y.key)).size+' 组 / '+total+' 帧</strong>工程校验有 '+results.flags.length+' 条信息，已采用 '+p.shots.filter(s=>s.status==='通过').length+' 镜。</div>'+
+ (p.sheet?'<p>制作单另有 '+YanSheet.checks(p).length+' 条提醒。ZIP 包括资产清单、复核记录和当前时间线的试排字幕。过期字幕只留在工程里。</p>':'')+
+ '<p>ZIP 含工程 JSON、镜组与单镜提示词、CSV 镜头表、EDL 剪辑占位和校验报告。无视频或音频。全包供内部协作，分享前请检查私人文字和路径。</p>'+btn('zip','下载 ZIP 制片包','primary')+block(btn('json','工程 JSON'),btn('csv','镜头表 CSV'),btn('edl','剪辑 EDL')));break;
  case 'zip':{
  const bytes=YanPack.build(p,{single:s=>Y.prompt(p,[s],true),group:g=>Y.prompt(p,g,false),report:()=>Y.report(p)});
  download('YAN_'+p.title.replace(/[^\w\u4e00-\u9fa5-]/g,'_')+'.zip',bytes,'application/zip');dialog.close();toast('制片包已生成。');break}
  case 'csv':download('YAN_shots.csv',YanPack.csv(p),'text/csv');break;
  case 'edl':download('YAN_cut.edl',YanPack.edl(p));break;
- case 'help':modal('砚 · 导演工作台',block(btn('starters','创作者任务卡'),btn('study','试试红椅盲听练习'))+'<h3>01　先决定拍什么</h3><p>新建时选择群像、剧情或隐喻。离线模式按字段搭出结构。也可复制导演指令交给对话模型，再粘回结果。源码包中的 studio.py 可连接配置好的模型。</p><h3>02　先试高风险镜头</h3><p>点「砚 · 建议」定位。方向键切镜，空格播放，拖动时间线逐帧看。图形是固定场景的调度示意，挂载本地图片或视频可替换它。母轨从零点播放，回片在主视图静音。</p><h3>03　以净帧回剪</h3><p>填写参考和回片后逐镜验收。生成前核查起幅、落幅与模型限制。EDL 是占位剪辑。用源码包的预演脚本可以由工程 JSON 生成 Blender 工程。</p><h3>04　复核与锁稿</h3><p>进入校验，点击导演复核连看三镜状态。对照锁定版只读取另存的工程 JSON。实读与额外反应在编辑镜头里登记。自愿反馈默认关闭，不上传内容。</p><h3>05　工程与隐私</h3><p>浏览器只自动保留最近一份项目数据。换项目或设备前请另存工程。可直接导入 V4.1 镜组映射或 StudioHub 的 timeline_parsed.json。撤销只还原数据。视觉示意与回片需人工校验。</p>'+'<h3>06　导演交接</h3><p>先标明版本、保护项和范围。分开记录独立意见、试验、技术检查与导演决定，交付前请核对实际文件。此版使用独立缓存，旧版工程请另存后导入。MIT · © 2026 YAN Director contributors。</p>'+block(btn('samples','打开示例'),btn('new','新建短片','primary')));break;
+ case 'help':modal('砚 · 导演工作台',block(btn('starters','创作者任务卡'),btn('study','试试红椅盲听练习'))+btn('sheet','制作核对 · 资产、节奏、字幕与复盘')+'<h3>01　先决定拍什么</h3><p>新建时选择群像、剧情或隐喻。离线模式按字段搭出结构。也可复制导演指令交给对话模型，再粘回结果。源码包中的 studio.py 可连接配置好的模型。</p><h3>02　先试高风险镜头</h3><p>点「砚 · 建议」定位。方向键切镜，空格播放，拖动时间线逐帧看。图形是固定场景的调度示意，挂载本地图片或视频可替换它。母轨从零点播放，回片在主视图静音。</p><h3>03　以净帧回剪</h3><p>填写参考和回片后逐镜验收。生成前核查起幅、落幅与模型限制。EDL 是占位剪辑。用源码包的预演脚本可以由工程 JSON 生成 Blender 工程。</p><h3>04　复核与锁稿</h3><p>进入校验，点击导演复核连看三镜状态。对照锁定版只读取另存的工程 JSON。实读与额外反应在编辑镜头里登记。自愿反馈默认关闭，不上传内容。</p><h3>05　工程与隐私</h3><p>浏览器只自动保留最近一份项目数据。换项目或设备前请另存工程。可直接导入 V4.1 镜组映射或 StudioHub 的 timeline_parsed.json。撤销只还原数据。视觉示意与回片需人工校验。</p>'+'<h3>06　导演交接</h3><p>先标明版本、保护项和范围。分开记录独立意见、试验、技术检查与导演决定，交付前请核对实际文件。此版使用独立缓存，旧版工程请另存后导入。MIT · © 2026 YAN Director contributors。</p>'+block(btn('samples','打开示例'),btn('new','新建短片','primary')));break;
  }
 }
 
-dialog.addEventListener('cancel',e=>{if(!room.discard())e.preventDefault()});
+dialog.addEventListener('cancel',e=>{if(!room.discard()||!sheet.discard())e.preventDefault()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  try{
@@ -2114,7 +2613,7 @@ $('#batchfile').onchange=e=>{
 $('#jsonfile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  try{
- if(file.size>12000000)throw Error('工程文件超过 12 MB。');
+ if(file.size>64*1024*1024)throw Error('工程文件超过 64 MiB。');
  const raw=toJson(await file.text());
  if(raw?.project_title&&raw.format!=='YAN/1'&&raw?.shots?.[0]?.shot_id){
    install(YanBridge.fromHub(raw),0,true);room.open();toast('已导入 StudioHub 试排。请核原镜号、版本、时间线和占位参数。');return
@@ -2131,6 +2630,14 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft')go(at-1);if(e.key==='ArrowRight')go(at+1)
 });
 draw();save();
+function openSection(){
+ if(dialog.open)return;
+ if(location.hash==='#study')YanRehearsal.open({$,btn,modal});
+ if(location.hash==='#sheet')sheet.open();
+ if(location.hash==='#cards')starters();
+}
+openSection();
+window.addEventListener('hashchange',openSection);
 if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)){
  fetch('/api/status').then(r=>r.json()).then(v=>{backend=v;$('#backend').textContent=v.ready?(v.local?'本机模型 · ':'远端模型 · ')+v.model:'离线工作台 · 模型未配置'}).catch(()=>{});
 }

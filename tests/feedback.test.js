@@ -7,7 +7,16 @@ require('../src/director.js');
 require('../src/feedback.js');
 const {Yan: Y, YanFeedback: F} = globalThis;
 const choices = {outcome: 'partial', topic: 'sound', effort: 'unknown'};
-const report = {version: '0.3.0-rc.1', ...choices, shots: '1-10', retakes: '0'};
+const report = {version: '0.3.0-rc.2', ...choices, shots: '1-10', retakes: '0'};
+
+test('rc.1 reports remain readable but never mix with rc.2 or the earlier series', () => {
+  const previous={...report,version:'0.3.0-rc.1'};
+  assert.equal(F.summarize([previous,previous]).total,2);
+  assert.equal(F.summarize([previous]).version,previous.version);
+  for(const version of ['0.3.0-rc.2','0.2.0']){
+    assert.throws(()=>F.summarize([previous,{...report,version}]),/版本/);
+  }
+});
 
 test('feedback uses only selections and coarse counts, without reading project text or writing to it', () => {
   const p = Y.normalize({title: 'private-title', brief: 'not for sharing', shots: [{

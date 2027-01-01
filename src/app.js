@@ -8,8 +8,9 @@ const area=(k,t,v='',n=2,attrs='')=>'<label>'+h(t)+'<textarea name="'+k+'" rows=
 const sel=(k,opts,v,t='')=>'<label>'+h(t)+'<select name="'+k+'" aria-label="'+h(t||k)+'">'+(Array.isArray(opts)?opts.map(x=>[x,x]):Object.entries(opts)).map(([x,y])=>'<option value="'+h(x)+'" '+(String(v)===String(x)?'selected':'')+'>'+h(y)+'</option>').join('')+'</select></label>';
 const block=(...s)=>'<div class="'+(['','','pair','trio','quart'][s.length]||'pair')+'">'+s.join('')+'</div>';
 let timer,tab=0,one=true,at=0,frame=0,playing=false,token=0,history=[],links=new Map(),music='',results,offsets=[],total=0,p=Y.sample(),backend={ready:false},pending=false;
-const storeKey='yan-director-v03', dialog=$('#dialog'), audio=$('#audio');
+const storeKey='yan-director-v03-rc2', dialog=$('#dialog'), audio=$('#audio');
 const room=YanRoomUI({$,h,btn,field,area,block,sel,modal,toast,download,copy,get:()=>({p,at}),install,go});
+const sheet=YanSheetUI({$,h,btn,area,field,sel,block,modal,toast,download,get:()=>({p,at}),install,go,room});
 const screening=YanScreening({$,modal,btn,toast,get:()=>({p,frame}),go,room});
 function theme(dark){
  document.documentElement.classList.toggle('light',!dark);$('#theme').textContent=dark?'浅色':'深色';
@@ -33,7 +34,10 @@ function form(title,body,label,fn){
  modal(title,'<form>'+body+'<button class="primary" type="submit">'+h(label)+'</button></form>');
  $('#dialog form').onsubmit=async e=>{e.preventDefault();if(pending)return;try{await fn(Object.fromEntries(new FormData(e.target)))}catch(err){toast(err.message)}};
 }
-function record(){history.push(state());if(history.length>20)history.shift()}
+function record(){
+ history.push(state());
+ while(history.length>1&&(history.length>20||history.reduce((n,s)=>n+s.length,0)>32*1024*1024))history.shift();
+}
 function clearMedia(){stop();screening.clear();for(const l of links.values())URL.revokeObjectURL(l.url);links.clear();audio.removeAttribute('src');if(music)URL.revokeObjectURL(music);music='';$('#music').textContent='♫ 加载母轨'}
 function install(data,i=0,fresh=false){
  const next=Y.normalize(data);stop();record();if(fresh)clearMedia();p=next;at=Math.min(i,p.shots.length-1);frame=Y.tc(p,current());if(dialog.open)dialog.close();
@@ -117,7 +121,8 @@ function panel(){
  '<div class="spread"><h3>'+h(one?s.id:Y.key(s))+' <small> / '+Y.sec(one?needed:Y.sum(g),p.fps)+' 秒</small></h3>'+btn('copy','复制提示词','primary')+'</div>'+
  '<textarea id="prompt" readonly aria-label="完整提示词">'+h(textPrompt())+'</textarea>'+
  '<div class="muted">'+(one?'净 '+s.frames+' 帧 ＋ 首 '+s.head+' 帧 ＋ 尾 '+s.tail+' 帧。源片至少 '+needed+' 帧。':'整组按净帧连续切换，单镜余量不计入整组。')+'</div>'+
- '<div class="rule"><div class="spread"><b>参考素材</b>'+btn('assets','配置素材','plain')+'</div><p class="muted">'+h(s.asset||'尚未登记挂载顺序')+'</p></div>'+
+ '<div class="rule"><div class="spread"><b>参考素材</b>'+btn('assets','配置素材','plain')+'</div><p class="muted">'+h(s.asset||'尚未登记挂载顺序')+'</p>'+
+ (p.sheet?'<p class="muted">已按制作单筛选提示词参考顺序。请另查正文、返修要求与附件。</p>'+btn('sheet','核对制作单','plain'):'')+'</div>'+
  (local.length?btn('checks','本镜有 '+local.length+' 条核对项  →','wide'):'')+
  btn('room-tab','参考分工与节拍  ↗','wide','data-page="1"')+
  '<p class="muted">只生成文本。提交前按所用平台实际顺序核对素材和时长限制。</p>';
@@ -227,7 +232,7 @@ function starters(){
 function samples(){
  modal('原创示例 · 选择创作方法','<p>选择项目示例会替换当前工作区，请先另存工程。只想试听可选择下方四秒练习，保留当前工程与素材。</p>'+
  Object.keys(Y.modes).map(k=>{const v=Y.sample(k);return '<button class="example" data-sample="'+k+'"><div class="thumb">'+YanStage({...v.shots[0],demo:true},k,.5,'16:9',true)+'</div><div><strong>'+v.title+'　<small>'+Y.modes[k]+'</small></strong>'+h(v.brief)+'</div></button>'}).join('')+
- btn('study','先试一次 · 红椅盲听练习（不改工程）','primary')+btn('room-demo','双人互审示例 · 红椅错拍')+block(btn('starters','创作者任务卡'),btn('json','先另存当前工程')));
+ btn('study','先试一次 · 红椅盲听练习（不改工程）','primary')+block(btn('room-demo','双人互审示例 · 红椅错拍'),btn('sheet-example','制作核对示例 · 晚了四帧'))+block(btn('starters','创作者任务卡'),btn('json','先另存当前工程')));
 }
 function download(name,bytes,type='text/plain;charset=utf-8'){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([bytes],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
@@ -302,7 +307,7 @@ function shareFeedback(saveFile){
 $('#baseline').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  try{
-   if(file.size>12000000)throw Error('工程文件超过 12 MB。');
+   if(file.size>64*1024*1024)throw Error('工程文件超过 64 MiB。');
    const changes=YanReview.compare(toJson(await file.text()),p);
    modal('锁定版对照 · '+changes.length+' 处差异',
      '<p>'+h(file.name)+' → 当前工程。原稿未载入或改写。仅比对登记字段，不核验真实音画。</p>'+
@@ -313,12 +318,14 @@ $('#baseline').onchange=async e=>{
 function handle(a,el){
  if(a==='starters'){starters();return}
  if(a==='starter-copy'){copy($('[name=starterText]').value);return}
+ if(a==='sheet'){sheet.open();return}
+ if(a==='sheet-example'){sheet.demo();return}
  if(a==='study'){YanRehearsal.open({$,btn,modal});return}
  if(a==='room-demo'){install(YanRoom.demo(),4,true);room.open(2);return}
  if(a==='room'||a.startsWith('room-')){room.handle(a,el);return}
  switch(a){
  case 'theme':{const dark=document.documentElement.classList.contains('light');theme(dark);try{localStorage.setItem('yan-light',dark?'dark':'light')}catch{}break}
- case 'close':if(room.discard())dialog.close();break;
+ case 'close':if(room.discard()&&sheet.discard())dialog.close();break;
  case 'screen':screening.open();break;
  case 'director-review':showReview();break;
  case 'baseline':stop();$('#baseline').click();break;
@@ -359,17 +366,19 @@ function handle(a,el){
  case 'json':download('YAN_'+current().id+'_project.json',JSON.stringify(p,null,2),'application/json');break;
  case 'load':stop();$('#jsonfile').click();break;
  case 'report':download('YAN_report.txt',Y.report(p));break;
- case 'export':modal('交付 · '+p.title,'<div class="tip"><strong>'+p.shots.length+' 镜 / '+new Set(p.shots.map(Y.key)).size+' 组 / '+total+' 帧</strong>清单里有 '+results.flags.length+' 条核对信息，已采用 '+p.shots.filter(s=>s.status==='通过').length+' 镜。</div><p>ZIP 含工程 JSON、镜组与单镜提示词、CSV 镜头表、EDL 剪辑占位和校验报告。只含制作数据，不嵌入视频或音频。分享前请检查私人备注和路径。</p>'+btn('zip','下载 ZIP 制片包','primary')+block(btn('json','工程 JSON'),btn('csv','镜头表 CSV'),btn('edl','剪辑 EDL')));break;
+ case 'export':modal('交付 · '+p.title,'<div class="tip"><strong>'+p.shots.length+' 镜 / '+new Set(p.shots.map(Y.key)).size+' 组 / '+total+' 帧</strong>工程校验有 '+results.flags.length+' 条信息，已采用 '+p.shots.filter(s=>s.status==='通过').length+' 镜。</div>'+
+ (p.sheet?'<p>制作单另有 '+YanSheet.checks(p).length+' 条提醒。ZIP 包括资产清单、复核记录和当前时间线的试排字幕。过期字幕只留在工程里。</p>':'')+
+ '<p>ZIP 含工程 JSON、镜组与单镜提示词、CSV 镜头表、EDL 剪辑占位和校验报告。无视频或音频。全包供内部协作，分享前请检查私人文字和路径。</p>'+btn('zip','下载 ZIP 制片包','primary')+block(btn('json','工程 JSON'),btn('csv','镜头表 CSV'),btn('edl','剪辑 EDL')));break;
  case 'zip':{
  const bytes=YanPack.build(p,{single:s=>Y.prompt(p,[s],true),group:g=>Y.prompt(p,g,false),report:()=>Y.report(p)});
  download('YAN_'+p.title.replace(/[^\w\u4e00-\u9fa5-]/g,'_')+'.zip',bytes,'application/zip');dialog.close();toast('制片包已生成。');break}
  case 'csv':download('YAN_shots.csv',YanPack.csv(p),'text/csv');break;
  case 'edl':download('YAN_cut.edl',YanPack.edl(p));break;
- case 'help':modal('砚 · 导演工作台',block(btn('starters','创作者任务卡'),btn('study','试试红椅盲听练习'))+'<h3>01　先决定拍什么</h3><p>新建时选择群像、剧情或隐喻。离线模式按字段搭出结构。也可复制导演指令交给对话模型，再粘回结果。源码包中的 studio.py 可连接配置好的模型。</p><h3>02　先试高风险镜头</h3><p>点「砚 · 建议」定位。方向键切镜，空格播放，拖动时间线逐帧看。图形是固定场景的调度示意，挂载本地图片或视频可替换它。母轨从零点播放，回片在主视图静音。</p><h3>03　以净帧回剪</h3><p>填写参考和回片后逐镜验收。生成前核查起幅、落幅与模型限制。EDL 是占位剪辑。用源码包的预演脚本可以由工程 JSON 生成 Blender 工程。</p><h3>04　复核与锁稿</h3><p>进入校验，点击导演复核连看三镜状态。对照锁定版只读取另存的工程 JSON。实读与额外反应在编辑镜头里登记。自愿反馈默认关闭，不上传内容。</p><h3>05　工程与隐私</h3><p>浏览器只自动保留最近一份项目数据。换项目或设备前请另存工程。可直接导入 V4.1 镜组映射或 StudioHub 的 timeline_parsed.json。撤销只还原数据。视觉示意与回片需人工校验。</p>'+'<h3>06　导演交接</h3><p>先标明版本、保护项和范围。分开记录独立意见、试验、技术检查与导演决定，交付前请核对实际文件。此版使用独立缓存，旧版工程请另存后导入。MIT · © 2026 YAN Director contributors。</p>'+block(btn('samples','打开示例'),btn('new','新建短片','primary')));break;
+ case 'help':modal('砚 · 导演工作台',block(btn('starters','创作者任务卡'),btn('study','试试红椅盲听练习'))+btn('sheet','制作核对 · 资产、节奏、字幕与复盘')+'<h3>01　先决定拍什么</h3><p>新建时选择群像、剧情或隐喻。离线模式按字段搭出结构。也可复制导演指令交给对话模型，再粘回结果。源码包中的 studio.py 可连接配置好的模型。</p><h3>02　先试高风险镜头</h3><p>点「砚 · 建议」定位。方向键切镜，空格播放，拖动时间线逐帧看。图形是固定场景的调度示意，挂载本地图片或视频可替换它。母轨从零点播放，回片在主视图静音。</p><h3>03　以净帧回剪</h3><p>填写参考和回片后逐镜验收。生成前核查起幅、落幅与模型限制。EDL 是占位剪辑。用源码包的预演脚本可以由工程 JSON 生成 Blender 工程。</p><h3>04　复核与锁稿</h3><p>进入校验，点击导演复核连看三镜状态。对照锁定版只读取另存的工程 JSON。实读与额外反应在编辑镜头里登记。自愿反馈默认关闭，不上传内容。</p><h3>05　工程与隐私</h3><p>浏览器只自动保留最近一份项目数据。换项目或设备前请另存工程。可直接导入 V4.1 镜组映射或 StudioHub 的 timeline_parsed.json。撤销只还原数据。视觉示意与回片需人工校验。</p>'+'<h3>06　导演交接</h3><p>先标明版本、保护项和范围。分开记录独立意见、试验、技术检查与导演决定，交付前请核对实际文件。此版使用独立缓存，旧版工程请另存后导入。MIT · © 2026 YAN Director contributors。</p>'+block(btn('samples','打开示例'),btn('new','新建短片','primary')));break;
  }
 }
 
-dialog.addEventListener('cancel',e=>{if(!room.discard())e.preventDefault()});
+dialog.addEventListener('cancel',e=>{if(!room.discard()||!sheet.discard())e.preventDefault()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  try{
@@ -407,7 +416,7 @@ $('#batchfile').onchange=e=>{
 $('#jsonfile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  try{
- if(file.size>12000000)throw Error('工程文件超过 12 MB。');
+ if(file.size>64*1024*1024)throw Error('工程文件超过 64 MiB。');
  const raw=toJson(await file.text());
  if(raw?.project_title&&raw.format!=='YAN/1'&&raw?.shots?.[0]?.shot_id){
    install(YanBridge.fromHub(raw),0,true);room.open();toast('已导入 StudioHub 试排。请核原镜号、版本、时间线和占位参数。');return
@@ -424,6 +433,14 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft')go(at-1);if(e.key==='ArrowRight')go(at+1)
 });
 draw();save();
+function openSection(){
+ if(dialog.open)return;
+ if(location.hash==='#study')YanRehearsal.open({$,btn,modal});
+ if(location.hash==='#sheet')sheet.open();
+ if(location.hash==='#cards')starters();
+}
+openSection();
+window.addEventListener('hashchange',openSection);
 if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)){
  fetch('/api/status').then(r=>r.json()).then(v=>{backend=v;$('#backend').textContent=v.ready?(v.local?'本机模型 · ':'远端模型 · ')+v.model:'离线工作台 · 模型未配置'}).catch(()=>{});
 }

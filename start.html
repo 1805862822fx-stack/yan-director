@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>砚 · YAN Director | 从第一镜到最后一次看片</title>
+  <link rel="stylesheet" href="src/home.css">
+  <script defer src="src/stage.js"></script>
+  <script defer src="src/rehearsal.js"></script>
+  <script defer src="src/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#try">跳到视听练习</a>
+<header>
+  <div class="brand"><svg viewBox="0 0 31 28" width="32" aria-hidden="true"><path fill="#ba341d" d="M0 2h9l6 11L21 2h9L19 20v6h-8v-6z"/><path fill="#123431" d="m12 0 4 8 4-8z"/></svg>砚 <span><b>YAN</b> Director</span></div>
+  <nav><a href="#guide">第一次用</a><a href="#hands">镜头档案</a><a class="dark" href="index.html">打开工作台 ↗</a></nav>
+</header>
+<main>
+  <section class="hero" id="try">
+    <div class="lead">
+      <p class="kicker"><span></span> AI 影视创作工作台　 /　离线版</p>
+      <h1>一声响，<br>椅子<span>停了吗？</span></h1>
+      <p class="deck">看两遍同一个镜头。哪一版里，撞击声响了，红椅还在往前滑？</p>
+      <p class="copy">砚把一句“这里不对劲”记到具体的帧上。从一句故事开始排镜，也可以带着已有的回片，和搭档一起决定下一版只改哪儿。</p>
+      <div class="cta"><a class="red" href="index.html#sheet">试做制作核对　→</a><a class="text" href="index.html#cards">拿一张导演任务卡</a></div>
+    </div>
+    <div class="monitor">
+      <div class="cap"><b><i></i> 视听练习　01</b><span>F005　 /　 04 SEC　 /　 24 FPS</span></div>
+      <div id="dialog"><noscript>需要启用本地 JavaScript。也可以阅读下方的镜头档案。</noscript></div>
+      <p class="note">每次打开随机排序。两版使用同一段合成拟音。浏览器和耳机可能引入延迟。</p>
+    </div>
+  </section>
+  <section id="guide">
+    <div class="headline"><div><p class="kicker">FIRST CUT　 /　入门</p><h2>把一次看片，变成下一版。</h2></div><span>本机使用，无需登录。练习不会上传文件。</span></div>
+    <div class="steps">
+      <article><div>01　/　故事</div><h3>先让人物动起来</h3><p>到工作台点「新建」，写下谁想做什么、谁挡住了他。选择时长、帧率和画幅，生成结构草稿，逐镜改写具体动作。</p><a class="text" href="index.html">进入工作台　↗</a></article>
+      <article><div>02　/　试剪</div><h3>找出冲击后的反应</h3><p>先备份当前工程。在「制作核对」载入「晚了四帧」，只把冲击效果改成「无」，再看哪些提醒还在。尝试把叙事字幕移到上区。</p><a class="text" href="index.html#sheet">打开制作核对　↗</a></article>
+      <article><div>03　/　交接</div><h3>让搭档先说看见了什么</h3><p>把同一段交给第二位看片人，先别透露自己的答案。在「导演交接」并排记录分歧和试法。导出 ZIP，另存工程，再试下一版。</p><a class="text" href="index.html#cards">查看审稿任务卡　↗</a></article>
+    </div>
+    <details>
+      <summary>第一次打开、恢复旧工程和保护隐私</summary>
+      <ol>
+        <li>请先完整解压，在本机浏览器打开 start.html。只带一个文件时，index.html 可独立运行工作台。GitHub 的文件预览显示源码。</li>
+        <li>有旧工程时，先在原版「导出制片包」另存工程 JSON，再在新工作台点「导入」。旧版缓存不会自动迁移。切换工程会断开临时挂载。</li>
+        <li>临时图片、回片与母轨只在本次挂载有效。重开后请重新选择原件。JSON 与制片包含项目文字、文件名、提示词和记录，只交给受信任的协作者。</li>
+        <li>离线页面提供调度示意、时码核对和交接表。需要模型写作时，先核对素材授权，再自行选择把哪些文字交给服务。手动复制同样可能泄露信息。</li>
+      </ol>
+    </details>
+  </section>
+  <section id="hands">
+    <div class="film">
+      <video controls muted playsinline preload="none" aria-label="四秒无声预演，两只手的小指相勾" src="examples/hands/motion.mp4"></video>
+      <div class="cap"><b>F001　 /　无声预演</b><span>1280 × 720　 ·　96 F</span></div>
+    </div>
+    <div><p class="kicker">FIELD NOTES　 /　2026.12.13</p><h2>四秒的预演，<br>半秒的剪辑位。</h2>
+      <p>两根小指从分开到勾住。先看动作何时读得清，再在原计划的 12 帧里想想，观众能看懂多少？</p>
+      <p>《全员上岸》制作档案选段。画面由 Blender 5.0.1 本地程序绘制，供镜头调度参考。另一份原始写作稿面向 Seedance 2.5，实际提交和生成版本未核实。</p>
+      <a href="examples/hands/target-seedance25.txt" class="text">阅读当时的提示词草稿　↗</a>
+      <p class="note">这两个文件单独保留权利。未附配套参考图、音乐和模型回片。详见 examples/hands/README.md。</p>
+    </div>
+  </section>
+</main>
+<footer><b>砚　YAN Director　 /　0.3.0-rc.2</b><span>软件与原创教学工程采用 MIT　 ·　档案选件另列权利</span><a href="#try">回到练习 ↑</a></footer>
+</body>
+</html>

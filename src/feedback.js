@@ -1,6 +1,6 @@
 'use strict';
 globalThis.YanFeedback = (() => {
-  const version = '0.3.0-rc.1';
+  const version = '0.3.0-rc.2';
   const labels = Object.freeze({
     outcome: Object.freeze({
       useful: '有帮助', partial: '部分有帮助', missed: '没帮上忙', pending: '还没验证'
@@ -20,7 +20,7 @@ globalThis.YanFeedback = (() => {
     shots: ['1-10', '11-30', '31-100', '101+'],
     retakes: ['0', '1-3', '4+']
   };
-  const fields = {version: [version,'0.2.0'], ...buckets};
+  const fields = {version: [version,'0.3.0-rc.1','0.2.0'], ...buckets};
 
   // Rebuild from a closed list. Never serialize a project or echo rejected values.
   function check(value, schema) {

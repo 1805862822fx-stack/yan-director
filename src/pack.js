@@ -153,7 +153,7 @@ globalThis.YanPack = (() => {
         '镜头表的帧号从 0 开始，出点不计入时长。源入点优先用登记值，未填时跳过首余帧，时间线从 01:00:00:00 起算。',
         '生成最少帧 = 首余帧 + 净帧 + 尾余帧。回剪还要检查源入帧 + 净帧 + 尾余帧。若源片不足，先补拍或调整剪辑，再重新导出。',
         '异常或重复镜号会在导出目录和表中重命名，原始值保留在项目文件中。',
-        '本包仅含文本及项目数据。分享前请检查项目描述、提示词、路径及备注，避免披露私有信息。'
+        '本包仅含文本和项目数据。制作核对表、字幕、提示词、记录和路径可能带私人信息，全包只供内部使用。字幕是试排稿，不含字体与摆位。旧版变更后的字幕保留在工程中，复核后再导出。'
       ].join('\r\n')],
       ['02_素材库/归档说明.txt', '按镜号分开存放起帧、人物与服装参考、运镜预演、配音与音乐。此处未附带媒体。'],
       ['03_回片/回片建议名.txt', ['以下仅为建议文件名，不表示已生成或已通过验收。', ...rows.map(r => r.file)].join('\r\n')],
@@ -168,6 +168,7 @@ globalThis.YanPack = (() => {
         '预演用于核对镜头时长和机位，真实美术与表演需另行制作。'
       ].join('\r\n')]
     ];
+    if (p.sheet) files.push(...YanSheet.outputs(p));
     if (p.room || p.shots?.some(s=>s.direction||s.sourceId)) {
       files.push(['07_协作/导演交接.txt', YanRoom.report(p)]);
       if(globalThis.YanBridge)files.push(['07_协作/timeline_parsed.json', JSON.stringify(YanBridge.toHub(p),null,2)]);
@@ -180,5 +181,5 @@ globalThis.YanPack = (() => {
     for (const [dir, shots] of groups) files.push([dir + '整组提示词.txt', helpers.group(shots)]);
     return zip(files);
   }
-  return {build, csv, edl};
+  return {build, csv, edl, cell};
 })();

@@ -131,12 +131,12 @@ function mapping() {
   ];
 }
 
-test('legacy mapping keeps shot IDs, camera, music, checks and unmounted dependencies', () => {
+test('legacy mapping keeps shot IDs and camera without inferring a provider from file layout', () => {
   const input = mapping(), p = Y.legacy(input);
   assert.deepEqual(input, mapping());
   assert.equal(p.fps, 24);
   assert.equal(p.mode, 'chorus');
-  assert.equal(p.model, 'HappyWan');
+  assert.equal(p.model, '通用');
   assert.equal(Y.sum(p.shots), 108);
   assert.deepEqual(p.shots.map(Y.key), ['S03-P02', 'S03-P02', 'S04-P02']);
   assert.deepEqual(Y.shotsOf(p, p.shots[1]).map(s => s.id), ['F011', 'F012']);

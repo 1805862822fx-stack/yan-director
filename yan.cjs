@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 require('./src/director.js');
 require('./src/room.js');
+require('./src/sheet.js');
 require('./src/bridge.js');
 require('./src/review.js');
 require('./src/feedback.js');
@@ -17,6 +18,9 @@ const usage = [
   'node yan.cjs accept brief.json reply.json out.json',
   'node yan.cjs audit project.json',
   'node yan.cjs room project.json',
+  'node yan.cjs sheet project.json',
+  'node yan.cjs inventory project.json assets.csv',
+  'node yan.cjs subtitles project.json 对白|歌词|叙事 上|中|下 text.srt out.json',
   'node yan.cjs blind|peer project.json F001',
   'node yan.cjs hub-in timeline_parsed.json project.json',
   'node yan.cjs hub-out project.json timeline_parsed.json',
@@ -59,13 +63,26 @@ function main([cmd, ...args]) {
     });
     return console.log(JSON.stringify(YanFeedback.summarize(rows),null,2));
   }
-  const arity = {room:1,blind:2,peer:2,'hub-in':2,'hub-out':2,slate:4,compare:2,sample:2, brief:1, accept:3, audit:1, pack:2, migrate:2};
+  const arity = {sheet:1,inventory:2,subtitles:5,room:1,blind:2,peer:2,'hub-in':2,'hub-out':2,slate:4,compare:2,sample:2, brief:1, accept:3, audit:1, pack:2, migrate:2};
   if (!cmd || cmd === '--help' || cmd === '-h') return console.log(usage);
   if (!Object.hasOwn(arity, cmd) || args.length !== arity[cmd]) throw Error(usage);
   const [a,b,c] = args;
   switch (cmd) {
     case 'hub-in':return save(b,YanBridge.fromHub(load(a)));
     case 'hub-out':return save(b,YanBridge.toHub(Y.normalize(load(a))));
+    case 'sheet':{
+      const p=Y.normalize(load(a));
+      console.log(YanSheet.report(p));
+      if (YanSheet.checks(p).length) process.exitCode=2;
+      return;
+    }
+    case 'inventory':return save(b,Buffer.from(YanSheet.csv(Y.normalize(load(a))),'utf8'));
+    case 'subtitles':{
+      const stat=fs.statSync(args[3]);
+      if (!stat.isFile()||stat.size>1048576)throw Error('字幕文件须为 1 MiB 以内的 UTF-8 SRT。');
+      const p=Y.normalize(load(a)),body=fs.readFileSync(args[3],'utf8');
+      return save(args[4],YanSheet.update(p,'subs',{lane:b,band:c,body}));
+    }
     case 'room':return console.log(YanRoom.report(Y.normalize(load(a))));
     case 'blind':case 'peer':{
       const p=Y.normalize(load(a)),shot=p.shots.find(x=>x.id===b);
